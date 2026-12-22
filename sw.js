@@ -1,6 +1,6 @@
 // Membuat jurnal bisa dibuka tanpa internet.
-const V = 'jurnal-v1', DATA = 'jurnal-data-v1';
-const INTI = ['./', 'index.html', 'gaya.css', 'konfigurasi.js', 'supabase.js', 'awan.js', 'isi.js', 'gambar.js', 'app.js', 'ikon-192.png', 'manifest.webmanifest'];
+const V = 'jurnal-v2', DATA = 'jurnal-data-v1';
+const INTI = ['./', 'index.html', 'gaya.css', 'huruf-ayat.woff2', 'konfigurasi.js', 'supabase.js', 'awan.js', 'isi.js', 'gambar.js', 'app.js', 'ikon-192.png', 'manifest.webmanifest'];
 const AYAT = Array.from({ length: 15 }, (_, i) => `data/q${i}.json`);
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(INTI)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

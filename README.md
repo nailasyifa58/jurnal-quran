@@ -20,4 +20,4 @@ Kalau berkas inti berubah, versi baru terambil saat dibuka dengan internet.
 
 ## Sumber
 
-Teks ayat, terjemahan, dan tafsir: Kementerian Agama RI, melalui paket npm `quran-kemenag`. Sinkronisasi memakai `@supabase/supabase-js` (MIT, lihat `supabase.LICENSE.txt`).
+Teks ayat, terjemahan, dan tafsir: Kementerian Agama RI, melalui paket npm `quran-kemenag`. Sinkronisasi memakai `@supabase/supabase-js` (MIT, lihat `supabase.LICENSE.txt`). Huruf ayat (`huruf-ayat.woff2`): Scheherazade New dari SIL International, lisensi SIL Open Font License 1.1.

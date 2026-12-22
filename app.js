@@ -155,7 +155,7 @@ function railBuat() {
   const y = rail.scrollTop, x = rail.scrollLeft, b = (id, k, label, isi) => `<button id="${id}" data-t="${k}" aria-pressed="${alat === k}" aria-label="${label}" title="${label}">${isi}</button>`;
   rail.innerHTML = `<button id="t-undo" aria-label="Urungkan" title="Urungkan">${G.undo}</button><button id="t-redo" aria-label="Ulangi" title="Ulangi">${G.redo}</button><hr>`
     + b('t-ketik', 'ketik', 'Ketik', G.type) + b('t-pena', 'pena', 'Tulis tangan', G.pen)
-    + (alat === 'pena' ? [['#0c4a38', 'hijau'], ['#7b1f35', 'marun'], ['#1b1b1f', 'hitam']].map(([c, n]) => `<button data-ink="${c}" aria-pressed="${tinta === c}" aria-label="Tinta ${n}"><i class="dot" style="background:${c}"></i></button>`).join('') : '')
+    + (alat === 'pena' ? [['#0c4a38', 'hijau'], ['#c04a72', 'pink'], ['#7b1f35', 'marun'], ['#1b1b1f', 'hitam']].map(([c, n]) => `<button data-ink="${c}" aria-pressed="${tinta === c}" aria-label="Tinta ${n}"><i class="dot" style="background:${c}"></i></button>`).join('') : '')
     + b('t-hapus', 'hapus', 'Hapus coretan', G.er) + '<hr>'
     + WARNA.map(([k, c, n]) => b('t-m' + k, 'm:' + k, 'Stabilo ' + n, `<i style="background:${c}"></i>`)).join('') + b('t-mu', 'm:u', 'Garis bawah', G.line) + b('t-mx', 'm:x', 'Hapus stabilo', G.clear) + '<hr>'
     + Object.keys(NAMA).map(k => `<button data-s="${k}" aria-label="Stiker ${NAMA[k]}" title="Stiker ${NAMA[k]}">${EMO[k] ? `<span class="em">${EMO[k]}</span>` : KAL[k] ? `<span class="ar">${KAL[k]}</span>` : G[k]()}</button>`).join('');
@@ -316,12 +316,12 @@ function halTracker() {
   const p = P(), days = p.days || {}; cur = { id: 'profil', def: {} };
   let kini = 1; while (kini < 30 && days[kini]?.done) kini++;
   const refl = (f, j, t) => `<section data-sec="${f}"><h2>${j}</h2><p>${t}</p>${note(f, 'box', '', j, '62px')}</section>`;
-  main.innerHTML = `<div class="sheet track"><div class="deco lily1">${G.corner()}</div>
+  main.innerHTML = `<div class="sheet track"><div class="deco pita">${G.pita()}</div><div class="deco buket">${G.buket()}</div>
   <section data-sec="atas"><h1>Tantangan 30 Hari<br>Tadabbur Al-Qur'an</h1>
   <p>Kamu tidak harus mengerjakannya secara berurutan. Jika melewatkan satu hari, kamu tidak perlu mengulang dari awal. Cukup lanjutkan hingga seluruh 30 bagian terisi.</p>
   <div class="meta">${tgl('start', 'Mulai', p.start)}${tgl('end', 'Selesai', p.end)}</div></section>
   <section data-sec="need"><h2>Satu hal yang paling dibutuhkan hatiku dari Allah selama 30 hari ini:</h2>${note('need', 'box', 'Ketuk untuk menulis', 'Yang paling dibutuhkan hatiku', '62px')}</section>
-  <section data-sec="grid"><h2>Pelacak jurnal</h2><div class="grid">${Array.from({ length: 30 }, (_, i) => { const n = i + 1, d = days[n]; return `<a href="#h-${n}" class="${d?.done ? 'done' : ''}${n === kini && !d?.done ? ' now' : ''}" aria-label="Hari ${n}${d ? ', ' + esc(nama(d.v)) : ''}${d?.done ? ', selesai' : ''}"><span>${n}</span>${d ? `<small>${esc(d.v)}</small>` : ''}</a>`; }).join('')}</div>
+  <section data-sec="grid"><h2>Pelacak jurnal</h2><div class="grid">${Array.from({ length: 30 }, (_, i) => { const n = i + 1, d = days[n]; return `<a href="#h-${n}" class="${d?.done ? 'done' : ''}${n === kini && !d?.done ? ' now' : ''}" aria-label="Hari ${n}${d ? ', ' + esc(nama(d.v)) : ''}${d?.done ? ', selesai' : ''}"><span class="bg">${G.bunga}<b>${n}</b></span>${d ? `<small>${esc(d.v)}</small>` : ''}</a>`; }).join('')}</div>
   <div class="how"><span>Ayat untuk hari baru:</span>${seg(p.mode)}${p.mode === 'urut' ? `<span>mulai dari</span><select id="h-s" data-ns aria-label="Surat">${opsiSurat(p.ns || 1)}</select><input id="h-a" data-na type="number" min="1" max="${SURAT[(p.ns || 1) - 1][2]}" value="${+p.na || 1}" aria-label="Ayat">` : `<select id="h-src" data-src aria-label="Sumber ayat">${opsiSrc(p.src)}</select>${p.src === 'surat' ? `<select id="h-s" data-ns aria-label="Surat">${opsiSurat(p.ns || 1)}</select>` : ''}`}</div>
   <a class="btn wine" href="#h-${kini}">Buka hari ke-${kini}</a></section>
   ${refl('r10', '★ Hari ke-10: Titik awal (membangun ketenangan)', 'Ayat atau surah mana yang paling menggambarkan keadaan dan persoalanku selama 10 hari pertama?')}
@@ -342,19 +342,19 @@ async function halAyat(v, hari, k) {
   const urut = p.mode === 'urut', dis = ready ? '' : ' disabled';
   main.innerHTML = `<div id="pick">${seg(p.mode)}${urut ? `<button class="btn line" data-g="-1" aria-label="Ayat sebelumnya"${dis}>‹</button><select id="p-s" aria-label="Surat"${dis}>${opsiSurat(s)}</select><input id="p-a" type="number" inputmode="numeric" min="1" max="${SURAT[s - 1][2]}" value="${a}" aria-label="Nomor ayat"${dis}><button class="btn" data-g="1"${dis}>Ayat berikutnya ›</button>`
     : `<button class="btn" id="putar"${dis}><span style="width:22px;display:grid">${G.spin}</span>Putar ayat</button><select id="p-src" data-src aria-label="Sumber ayat"${dis}>${opsiSrc(p.src)}</select>${p.src === 'surat' ? `<select id="p-ns" data-ns aria-label="Surat"${dis}>${opsiSurat(p.ns || 1)}</select>` : ''}`}</div>
-  <article class="sheet"><div class="deco pansy">${G.pansy()}</div>${hari || punya ? `<a class="day" href="#tracker">Hari ke-${hari || +punya}</a>` : ''}
+  <article class="sheet"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div>${hari || punya ? `<a class="day" href="#tracker">Hari ke-${hari || +punya}</a>` : ''}
   <section data-sec="judul"><h1 class="jt">Quran<em>Journal</em></h1>${rich('ti', 'sub', 'Judul', 'Judul halaman')}
   <div class="meta"><div>${rich('th', '', 'Tema', 'Tema')}</div>${tgl('d', 'Tanggal', e.d)}</div></section>
   <div class="cols"><div class="col">
-   <section class="verse dark c1" data-sec="ayat"><h2>Surah ${esc(nama(v))}</h2><p class="ayah" lang="ar">${esc(q[0])}</p>${rich('tr', '', '', '', 1)}</section>
+   <section class="verse c1" data-sec="ayat"><h2>Surah ${esc(nama(v))}</h2><p class="ayah" lang="ar">${esc(q[0])}</p>${rich('tr', '', '', '', 1)}</section>
    <section class="c3" data-sec="notes"><h2 class="bar">Poin-poin penting</h2>${note('notes', '', 'Tulis poin yang kamu tangkap…', 'Poin-poin penting', '252px')}</section>
    <section class="c5" data-sec="pause"><h2 class="bar">Berhenti sejenak dan renungkan</h2>${rich('q', 'prompt', 'Pertanyaan', 'Pertanyaan renungan')}${note('pause', 'cream', 'Jawabanku…', 'Jawaban renungan', '170px')}</section>
   </div><div class="col">
    <section class="lesson c2" data-sec="les"><h2>Main lesson</h2>${rich('les', '', 'Tulis pelajaran utama ayat ini…', 'Pelajaran utama')}<p class="src">(Referensi: Tafsir Ringkas Kemenag RI atas QS. ${s}:${a}. Teksnya bisa kamu edit.)</p><button class="txt" id="lengkap" aria-expanded="false">Baca tafsir lengkap</button><div id="lg" hidden></div></section>
-   <section class="think c4" data-sec="think"><h2 class="bar">Renungan dan pemikiranku</h2><div class="dark">${rich('qt', 'prompt', 'Pertanyaan', 'Pertanyaan pemantik')}</div>${note('think', '', 'Tulis renunganmu…', 'Renungan dan pemikiranku', '216px')}</section>
-   <section class="step dark c6" data-sec="step"><h2>Satu langkah kecil</h2>${rich('step', '', 'Langkah kecilku', 'Satu langkah kecil')}<label class="tick"><input type="checkbox" id="stepok"${e.ok ? ' checked' : ''}${dis}>Sudah kulakukan</label></section>
+   <section class="think c4" data-sec="think"><h2 class="bar">Renungan dan pemikiranku</h2><div>${rich('qt', 'prompt', 'Pertanyaan', 'Pertanyaan pemantik')}</div>${note('think', '', 'Tulis renunganmu…', 'Renungan dan pemikiranku', '216px')}</section>
+   <section class="step c6" data-sec="step"><h2>Satu langkah kecil</h2>${rich('step', '', 'Langkah kecilku', 'Satu langkah kecil')}<label class="tick"><input type="checkbox" id="stepok"${e.ok ? ' checked' : ''}${dis}>Sudah kulakukan</label></section>
   </div></div>
-  <div class="foot">${hari ? `<button class="btn ${dn ? 'line' : 'wine'}" id="selesai"${dis}>${dn ? `Hari ke-${hari} selesai ✓` : `Tandai hari ke-${hari} selesai`}</button>` : !punya && next <= 30 ? `<button class="btn wine" id="masuk" data-n="${next}"${dis}>Jadikan ayat hari ke-${next}</button>` : '<span></span>'}<a class="back" href="#tracker">Kembali ke pelacak jurnal ${G.rug}</a></div></article>`;
+  <div class="foot">${hari ? `<button class="btn ${dn ? 'line' : 'wine'}" id="selesai"${dis}>${dn ? `Hari ke-${hari} selesai ✓` : `Tandai hari ke-${hari} selesai`}</button>` : !punya && next <= 30 ? `<button class="btn wine" id="masuk" data-n="${next}"${dis}>Jadikan ayat hari ke-${next}</button>` : '<span></span>'}<a class="back" href="#tracker">Kembali ke pelacak jurnal <span class="mini">${G.mawar()}</span></a></div></article>`;
   isiSemua(); if (lgBuka === v) bukaLengkap();
 }
 let lgBuka = '';
@@ -401,7 +401,7 @@ function halCatatan() {
   cur = { id: '', def: {} };
   const rows = [...docs].filter(([k, d]) => k.startsWith('e-') && sah(d.s, d.a)).sort((a, b) => (b[1].up || 0) - (a[1].up || 0));
   const hariDari = {}; for (const [n, d] of Object.entries(P().days || {})) hariDari[d.v] = n;
-  main.innerHTML = `<div class="sheet list"><div class="deco pansy">${G.pansy()}</div><h1>Catatanku</h1>${rows.length ? `<input id="cari" type="search" placeholder="Cari surat, judul, atau isi catatan" aria-label="Cari catatan"><div id="rows">${rows.map(([k, d]) => {
+  main.innerHTML = `<div class="sheet list"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>Catatanku</h1>${rows.length ? `<input id="cari" type="search" placeholder="Cari surat, judul, atau isi catatan" aria-label="Cari catatan"><div id="rows">${rows.map(([k, d]) => {
     const v = d.s + ':' + d.a, pil = PILIHAN.find(x => x[0] === d.s && x[1] === d.a), ti = d.ti?.t || pil?.[3] || '', c = [d.notes?.t, d.think?.t, d.pause?.t].filter(Boolean).join(' · '), ink = Object.values(d.ink || {}).some(x => x.length);
     return `<div class="row" data-id="${esc(k)}"><a href="#qs-${d.s}-${d.a}"><b>QS. ${esc(nama(v))}</b>${ti ? `<span>${esc(ti)}</span>` : ''}<p>${esc(c || (ink ? 'Tulisan tangan' : 'Belum ada catatan tertulis'))}</p><small>${esc(tglId(d.d))}${hariDari[v] ? ` · Hari ke-${+hariDari[v]}` : ''}</small></a><button class="txt" data-del="${esc(k)}" aria-label="Hapus catatan ${esc(nama(v))}">Hapus</button></div>`; }).join('')}</div><p id="nihil" class="src" hidden>Tidak ada catatan yang cocok.</p>`
     : `<div class="empty"><p>${ready ? 'Belum ada catatan. Buka satu ayat dan mulai menulis; semuanya akan terkumpul di sini.' : 'Memuat catatan…'}</p><a class="btn wine" href="#ayat">Buka jurnal ayat</a></div>`}<div class="foot cad"><button class="btn line" id="cadang"${docs.size && ready ? '' : ' disabled'}>Cadangkan catatan</button><label class="btn line" tabindex="0">Pulihkan dari cadangan<input type="file" id="pulih" accept=".json,application/json" hidden${ready ? '' : ' disabled'}></label></div></div>`;
