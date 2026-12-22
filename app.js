@@ -354,7 +354,7 @@ async function halAyat(v, hari, k) {
    <section class="think c4" data-sec="think"><h2 class="bar">Renungan dan pemikiranku</h2><div>${rich('qt', 'prompt', 'Pertanyaan', 'Pertanyaan pemantik')}</div>${note('think', '', 'Tulis renunganmu…', 'Renungan dan pemikiranku', '216px')}</section>
    <section class="step c6" data-sec="step"><h2>Satu langkah kecil</h2>${rich('step', '', 'Langkah kecilku', 'Satu langkah kecil')}<label class="tick"><input type="checkbox" id="stepok"${e.ok ? ' checked' : ''}${dis}>Sudah kulakukan</label></section>
   </div></div>
-  <div class="foot">${hari ? `<button class="btn ${dn ? 'line' : 'wine'}" id="selesai"${dis}>${dn ? `Hari ke-${hari} selesai ✓` : `Tandai hari ke-${hari} selesai`}</button>` : !punya && next <= 30 ? `<button class="btn wine" id="masuk" data-n="${next}"${dis}>Jadikan ayat hari ke-${next}</button>` : '<span></span>'}<a class="back" href="#tracker">Kembali ke pelacak jurnal <span class="mini">${G.mawar()}</span></a></div></article>`;
+  <div class="foot">${hari ? `<button class="btn ${dn ? 'line' : 'wine'}" id="selesai"${dis}>${dn ? `Hari ke-${hari} selesai ✓` : `Tandai hari ke-${hari} selesai`}</button>` : !punya && next <= 30 ? `<button class="btn wine" id="jadihari" data-n="${next}"${dis}>Jadikan ayat hari ke-${next}</button>` : '<span></span>'}<a class="back" href="#tracker">Kembali ke pelacak jurnal <span class="mini">${G.mawar()}</span></a></div></article>`;
   isiSemua(); if (lgBuka === v) bukaLengkap();
 }
 let lgBuka = '';
@@ -439,7 +439,7 @@ main.addEventListener('click', e => {
   if (b.id === 'ulang') gambar();
   if (b.id === 'lengkap') { if (lgBuka === cur.v) { lgBuka = ''; $('#lg').hidden = true; b.textContent = 'Baca tafsir lengkap'; b.setAttribute('aria-expanded', 'false'); } else bukaLengkap(); }
   if (b.id === 'selesai') { const n = cur.hari; ubah('profil', p => { p.days[n].done = p.days[n].done ? 0 : 1; }); gambar(); if (P().days[n].done) tip(`Alhamdulillah, hari ke-${n} selesai.`, 'Lihat tracker', () => { location.hash = 'tracker'; }); }
-  if (b.id === 'masuk') { const v = cur.v; setHari(+d.n, v); location.hash = 'h-' + d.n; }
+  if (b.id === 'jadihari') { const v = cur.v; setHari(+d.n, v); location.hash = 'h-' + d.n; }
 });
 main.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
