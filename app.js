@@ -312,6 +312,7 @@ const note = (f, cls, ph, label, mh) => `<div class="note">${rich(f, 'hand ' + c
 const tgl = (f, label, val) => `<label>${label}<input type="date" id="d-${f}" data-d="${f}" value="${esc(val || '')}"${ready ? '' : ' disabled'}></label>`;
 const isiSemua = () => { for (const el of $$('.rich', main)) tulis(el, isi(el.dataset.f)); $$('.ink', main).forEach(gbrInk); gbrStk(); $$('[data-sec]', main).forEach(s => ro.observe(s)); };
 const ro = new ResizeObserver(() => tata());
+new ResizeObserver(() => document.documentElement.style.setProperty('--atas', $('#top').offsetHeight + 'px')).observe($('#top'));
 let rutK = '', tok = 0;
 
 function halTracker() {

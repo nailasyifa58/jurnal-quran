@@ -5,11 +5,12 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#fdeef0;color:var(--ink);font:16px/1.6 var(--ui);display:flex;flex-direction:column;overflow:hidden}
+body{margin:0;box-sizing:border-box;padding-top:var(--atas,48px);background:#fdeef0;color:var(--ink);font:16px/1.6 var(--ui);display:flex;flex-direction:column;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #d8607a;outline-offset:2px}
-#top{background:var(--slate);color:var(--ink);border-bottom:1.5px solid #eeb6c1;display:flex;align-items:center;gap:12px;padding:0 14px;flex:none}
+/* Harus fixed, selebar layar, dan berwarna solid: tanpa ini iOS 26+ memburamkan bagian atas aplikasi. */
+#top{position:fixed;top:0;left:0;right:0;z-index:10;background:var(--slate);color:var(--ink);border-bottom:1.5px solid #eeb6c1;display:flex;align-items:center;gap:12px;padding:0 14px;flex:none}
 #top nav{display:flex;flex:1;overflow-x:auto}
 #top a{flex:none;color:#7f3d4e;text-decoration:none;padding:11px 14px;white-space:nowrap;font-size:15px;border-radius:12px 12px 0 0}
 #top a[aria-current]{background:var(--paper);color:var(--ink);font-weight:500}
@@ -47,7 +48,8 @@ background:var(--gingham);background-attachment:local}
 /* lembar */
 .sheet{position:relative;max-width:1000px;margin:0 auto 34px;--r:24px;padding:34px 36px 26px;container-type:inline-size;isolation:isolate}
 .sheet::before,.sheet::after{content:"";position:absolute;z-index:-1;pointer-events:none}
-.sheet::before{inset:calc(var(--r)*-.62);background:radial-gradient(circle closest-side,#f3bcc6 24%,var(--paper) 27% 88%,#e59aaa 91% 96%,#0000 100%) 0 0/var(--r) var(--r) round}
+.sheet::before{--g:radial-gradient(circle closest-side,#f3bcc6 24%,var(--paper) 27% 88%,#e59aaa 91% 96%,#0000 100%);inset:calc(var(--r)*-.62);
+background:var(--g) 0 0/var(--r) var(--r) no-repeat round,var(--g) 100% 0/var(--r) var(--r) no-repeat round,var(--g) 0 0/var(--r) var(--r) round no-repeat,var(--g) 0 100%/var(--r) var(--r) round no-repeat}
 .sheet::after{inset:0;background:var(--paper);border-radius:8px;box-shadow:inset 0 0 0 8px var(--paper),inset 0 0 0 9px #eab3bd}
 .track,.list{margin-top:28px}
 .deco{position:absolute;pointer-events:none;z-index:2}
@@ -171,8 +173,8 @@ body.draw .stk{pointer-events:none}
 @media(max-width:640px){#top a{padding:11px 7px;font-size:14px}#top{gap:4px;padding:0 6px}#akun{padding:0 9px}#state{font-size:12px}}
 /* HP: lembar punya jarak di kiri-kanan, tulisan lebih kecil, bilah alat mengambang */
 @media(max-width:640px){
- body{font-size:15px}
- #top{padding:14px 16px 5px;gap:2px 6px;border-bottom:0;flex-wrap:wrap}
+ body{font-size:15px;padding-top:var(--atas,72px)}
+ #top{padding:10px 16px 5px;gap:2px 6px;border-bottom:0;flex-wrap:wrap}
  #top nav{gap:2px}
  #top a{font-size:13px;padding:8px 9px;border-radius:12px}
  #state{order:3;flex:1 0 100%;max-width:none;font-size:11.5px;padding-right:4px}
