@@ -295,7 +295,7 @@ function putar(b) {
   if (diam || !h) return pakai(v);
   const s = $('.sheet', main); main.scrollTo({ top: 0 }); s.classList.add('spin');
   const t = setInterval(() => { const x = 1 + Math.floor(Math.random() * 114); h.textContent = SURAT[x - 1][0]; }, 70);
-  setTimeout(() => { clearInterval(t); h.textContent = 'QS. ' + nama(cur.v); if (s.isConnected) pakai(v); }, 720);
+  setTimeout(() => { clearInterval(t); h.textContent = 'Surah ' + nama(cur.v); if (s.isConnected) pakai(v); }, 720);
 }
 const opsiSurat = s => SURAT.map((x, i) => `<option value="${i + 1}"${i + 1 === s ? ' selected' : ''}>${i + 1}. ${esc(x[0])}</option>`).join('');
 const opsiSrc = s => [['pilihan', '30 ayat pilihan'], ['semua', "Seluruh Al-Qur'an"], ['surat', 'Satu surat']].map(([k, n]) => `<option value="${k}"${k === s ? ' selected' : ''}>${n}</option>`).join('');
@@ -346,7 +346,7 @@ async function halAyat(v, hari, k) {
   <section data-sec="judul"><h1 class="jt">Quran<em>Journal</em></h1>${rich('ti', 'sub', 'Judul', 'Judul halaman')}
   <div class="meta"><div>${rich('th', '', 'Tema', 'Tema')}</div>${tgl('d', 'Tanggal', e.d)}</div></section>
   <div class="cols"><div class="col">
-   <section class="verse dark c1" data-sec="ayat"><h2>QS. ${esc(nama(v))}</h2><p class="ayah" lang="ar">${esc(q[0])}</p>${rich('tr', '', '', '', 1)}</section>
+   <section class="verse dark c1" data-sec="ayat"><h2>Surah ${esc(nama(v))}</h2><p class="ayah" lang="ar">${esc(q[0])}</p>${rich('tr', '', '', '', 1)}</section>
    <section class="c3" data-sec="notes"><h2 class="bar">Poin-poin penting</h2>${note('notes', '', 'Tulis poin yang kamu tangkap…', 'Poin-poin penting', '252px')}</section>
    <section class="c5" data-sec="pause"><h2 class="bar">Berhenti sejenak dan renungkan</h2>${rich('q', 'prompt', 'Pertanyaan', 'Pertanyaan renungan')}${note('pause', 'cream', 'Jawabanku…', 'Jawaban renungan', '170px')}</section>
   </div><div class="col">
