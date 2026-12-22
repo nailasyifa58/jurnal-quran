@@ -1,3 +1,5 @@
+// iOS memperbesar layar saat mengetik di tulisan kecil. Ini mencegahnya; cubit untuk memperbesar tetap bisa.
+if (/iP(hone|ad|od)/.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ',maximum-scale=1';
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const main = $('#main'), rail = $('#rail'), clone = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
