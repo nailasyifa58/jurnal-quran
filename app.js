@@ -380,7 +380,7 @@ async function cadangkan() {
 const objek = x => x && typeof x === 'object' && !Array.isArray(x);
 function layak(id, d) {
   if (!objek(d) || JSON.stringify(d).length > 180000) return false;
-  for (const f of ['th', 'ti', 'les', 'tr', 'lg', 'notes', 'think', 'pause', 'q', 'qt', 'step', 'need', 'r10', 'r20', 'r30']) if (d[f] !== undefined && !(objek(d[f]) && (d[f].t === undefined || typeof d[f].t === 'string') && Array.isArray(d[f].m) && d[f].m.every(x => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]) && /^[pvygbu ]+$/.test(x[2])))) return false;
+  for (const f of ['th', 'ti', 'les', 'tr', 'lg', 'notes', 'think', 'pause', 'q', 'qt', 'step', 'need', 'r10', 'r20', 'r30', 'doa']) if (d[f] !== undefined && !(objek(d[f]) && (d[f].t === undefined || typeof d[f].t === 'string') && Array.isArray(d[f].m) && d[f].m.every(x => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]) && /^[pvygbu ]+$/.test(x[2])))) return false;
   if (d.st !== undefined && !(Array.isArray(d.st) && d.st.every(x => objek(x) && NAMA[x.k] && typeof x.q === 'string' && [x.x, x.y, x.w].every(Number.isFinite)))) return false;
   if (d.ink !== undefined && !(objek(d.ink) && Object.values(d.ink).every(a => Array.isArray(a) && a.every(x => objek(x) && /^-?\d+,-?\d+( -?\d+,-?\d+)*$/.test(x.p))))) return false;
   if (id === 'profil') return d.days === undefined || (objek(d.days) && Object.entries(d.days).every(([n, x]) => +n >= 1 && +n <= 30 && objek(x) && /^\d+:\d+$/.test(x.v) && sah(...x.v.split(':').map(Number)))) && (d.ns === undefined || sah(d.ns, d.na || 1));
@@ -409,6 +409,34 @@ function halCatatan() {
     return `<div class="row" data-id="${esc(k)}"><a href="#qs-${d.s}-${d.a}"><b>QS. ${esc(nama(v))}</b>${ti ? `<span>${esc(ti)}</span>` : ''}<p>${esc(c || (ink ? 'Tulisan tangan' : 'Belum ada catatan tertulis'))}</p><small>${esc(tglId(d.d))}${hariDari[v] ? ` · Hari ke-${+hariDari[v]}` : ''}</small></a><button class="txt" data-del="${esc(k)}" aria-label="Hapus catatan ${esc(nama(v))}">Hapus</button></div>`; }).join('')}</div><p id="nihil" class="src" hidden>Tidak ada catatan yang cocok.</p>`
     : `<div class="empty"><p>${ready ? 'Belum ada catatan. Buka satu ayat dan mulai menulis; semuanya akan terkumpul di sini.' : 'Memuat catatan…'}</p><a class="btn wine" href="#ayat">Buka jurnal ayat</a></div>`}<div class="foot cad"><button class="btn line" id="cadang"${docs.size && ready ? '' : ' disabled'}>Cadangkan catatan</button><label class="btn line" tabindex="0">Pulihkan dari cadangan<input type="file" id="pulih" accept=".json,application/json" hidden${ready ? '' : ' disabled'}></label></div></div>`;
 }
+/* ---------- dzikir dan doa: hitungan disimpan di perangkat ini, mulai lagi tiap hari ---------- */
+const HT = 'jurnal-quran-dzikir';
+function hitung() { let h; try { h = JSON.parse(localStorage.getItem(HT)); } catch {} const d = iso(new Date()); return h?.d === d && objek(h.n) ? h : { d, n: {} }; }
+const catatHit = h => { try { localStorage.setItem(HT, JSON.stringify(h)); } catch {} };
+const cukup = (it, n) => n >= (it.min || it.x);
+const selesaiDz = (g, h) => { const w = g.isi.map((it, i) => [it, h.n[g.id + '-' + i] || 0]).filter(([it]) => !it.op); return [w.filter(([it, n]) => cukup(it, n)).length, w.length]; };
+const isiHit = (it, n) => n >= it.x ? '<b>Selesai ✓</b>' : it.x === 1 ? '<b>Tandai sudah dibaca</b>' : `<b>${n} / ${it.x}</b><span>${cukup(it, n) ? 'Sudah cukup, boleh lanjut' : 'Ketuk setiap kali membaca'}</span>`;
+function halDzikir() {
+  cur = { id: 'profil', def: {} }; const h = hitung(), j = new Date().getHours(), kini = j >= 3 && j < 11 ? 'pagi' : j >= 15 && j < 21 ? 'petang' : '';
+  const kartu = g => { const [n, t] = selesaiDz(g, h); return `<a href="#dz-${g.id}"${g.id === kini ? ' class="kini"' : ''}><b>${esc(g.n)}</b><span>${esc(g.k)}</span><small>${n >= t ? 'Selesai hari ini ✓' : n ? `${n} dari ${t} selesai` : `${g.isi.length} bacaan`}</small></a>`; };
+  main.innerHTML = `<div class="sheet list"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>Dzikir &amp; doa</h1>
+  <div class="dzm dua">${DZIKIR.slice(0, 2).map(kartu).join('')}</div><h2 class="dzj">Kumpulan doa</h2><div class="dzm">${DZIKIR.slice(2).map(kartu).join('')}</div>
+  <section data-sec="doa" class="dzd"><h2 class="bar">Doa-doaku</h2>${note('doa', '', 'Tulis doa dan harapanmu…', 'Doa-doaku', '216px')}</section></div>`;
+  isiSemua();
+}
+function halDz(g) {
+  cur = { id: '', def: {} }; const h = hitung(), [n, t] = selesaiDz(g, h);
+  main.innerHTML = `<div class="sheet list dz"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>${esc(g.n)}</h1>
+  <p class="dzp"><span id="dzn" role="status">${n} dari ${t} selesai</span><button class="txt" data-dz="${g.id}">Ulangi dari awal</button></p>${g.cat ? `<p class="dzc">${esc(g.cat)}</p>` : ''}
+  ${g.isi.map((it, i) => { const c = h.n[g.id + '-' + i] || 0; return `<article class="dzi${cukup(it, c) ? ' ok' : ''}"><h2>${i + 1}. ${esc(it.j)}</h2><p class="kali">Dibaca ${it.min ? `${it.min}x atau ${it.x}x` : it.x + 'x'}</p><p class="ayah" lang="ar">${esc(it.ar)}</p><p class="arti">${esc(it.arti)}</p>${it.ket ? `<p class="ket">${esc(it.ket)}</p>` : ''}<p class="src">${esc(it.smb)}</p><button class="hit" data-hit="${g.id}-${i}">${isiHit(it, c)}</button></article>`; }).join('')}
+  ${g.kred ? `<p class="src">${esc(g.kred)}</p>` : ''}<div class="foot"><span></span><a class="back" href="#dzikir">Kembali ke dzikir dan doa <span class="mini">${G.mawar()}</span></a></div></div>`;
+}
+function ketukDz(b) {
+  const k = b.dataset.hit, [id, i] = k.split('-'), g = DZIKIR.find(x => x.id === id), it = g.isi[i], h = hitung(), n = h.n[k] || 0, [sb] = selesaiDz(g, h);
+  h.n[k] = n < it.x ? n + 1 : it.x === 1 ? 0 : n; catatHit(h);
+  b.innerHTML = isiHit(it, h.n[k]); b.closest('article').classList.toggle('ok', cukup(it, h.n[k]));
+  const [a, t] = selesaiDz(g, h); $('#dzn').textContent = `${a} dari ${t} selesai`; if (a === t && sb < t) tip(`Alhamdulillah, ${g.n} selesai.`);
+}
 function gambar() {
   const k = ++tok, h = location.hash.slice(1), y = main.scrollTop, sama = rutK === h; rutK = h; stkSel = -1;
   let m, nav = 'tracker', janji;
@@ -418,6 +446,8 @@ function gambar() {
     janji = halAyat(v, n, k);
   } else if ((m = /^qs-(\d+)-(\d+)$/.exec(h)) && sah(+m[1], +m[2])) { nav = 'ayat'; janji = halAyat(+m[1] + ':' + +m[2], 0, k); }
   else if (h === 'catatan') { nav = 'catatan'; halCatatan(); }
+  else if (h === 'dzikir') { nav = 'dzikir'; halDzikir(); }
+  else if ((m = /^dz-(\w+)$/.exec(h)) && (m = DZIKIR.find(g => g.id === m[1]))) { nav = 'dzikir'; halDz(m); }
   else halTracker();
   $$('#top a').forEach(x => x.dataset.n === nav ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   const pas = () => { if (k === tok) { main.scrollTop = sama ? y : 0; railBuat(); } }; janji ? janji.then(pas) : pas();
@@ -437,6 +467,8 @@ main.addEventListener('click', e => {
   if (d.mode) { ubah('profil', p => { p.mode = d.mode; if (d.mode === 'urut' && cur.v) [p.ns, p.na] = geser(cur.v, 1).split(':').map(Number); }); return gambar(); }
   if (d.g) return pakai(geser(cur.v, +d.g));
   if (d.del) { const lama = clone(docs.get(d.del)); docs.delete(d.del); dirty.add(d.del); simpanNanti(); halCatatan(); return tip('Catatan dihapus.', 'Batalkan', () => { lama.up = Date.now(); docs.set(d.del, lama); dirty.add(d.del); simpanNanti(); if (location.hash === '#catatan') halCatatan(); }); }
+  if (d.hit) return ketukDz(b);
+  if (d.dz) { const h = hitung(); h.n = Object.fromEntries(Object.entries(h.n).filter(([k]) => !k.startsWith(d.dz + '-'))); catatHit(h); return gambar(); }
   if (b.id === 'cadang') cadangkan();
   if (b.id === 'putar') putar(b);
   if (b.id === 'ulang') gambar();
