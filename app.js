@@ -437,8 +437,28 @@ function ketukDz(b) {
   b.innerHTML = isiHit(it, h.n[k]); b.closest('article').classList.toggle('ok', cukup(it, h.n[k]));
   const [a, t] = selesaiDz(g, h); $('#dzn').textContent = `${a} dari ${t} selesai`; if (a === t && sb < t) tip(`Alhamdulillah, ${g.n} selesai.`);
 }
+/* ---------- asmaul husna ---------- */
+const SUMBER = { q: () => '', s: e => `Nama ini disebut dalam hadits (HR. ${e.hr}).`, m: () => 'Nama ini ada dalam daftar asmaul husna yang populer. Dalil di atas menunjukkan maknanya, bukan menyebutnya langsung sebagai nama Allah.' };
+function halAsma() {
+  cur = { id: '', def: {} };
+  main.innerHTML = `<div class="sheet list"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>Asmaul Husna</h1><p class="asp">Ketuk satu nama untuk membaca penjelasannya.</p>
+  <div class="asg">${ASMA.map((e, i) => `<a href="#asma-${i}" id="as-${i}"><b lang="ar">${e.ar}</b><strong>${i ? i + '. ' : ''}${esc(e.n)}</strong><span>${esc(e.arti)}</span></a>`).join('')}</div>
+  <div class="dzc asc"><p>“Sesungguhnya Allah memiliki sembilan puluh sembilan nama, seratus kurang satu. Barangsiapa menghitungnya (menghafal, memahami, dan mengamalkannya), ia masuk surga.” (HR. Al-Bukhari no. 2736, Muslim no. 2677)</p><p>Hadits shahih ini tidak merinci nama-namanya. Daftar yang populer berasal dari riwayat at-Tirmidzi no. 3507, dan banyak ulama hadits menilai rincian daftarnya lemah. Karena itu setiap nama di sini diberi keterangan dalilnya.</p></div></div>`;
+}
+async function halNama(i, k) {
+  const e = ASMA[i]; cur = { id: '', def: {} }; let d = e.hd;
+  if (!d) { const [s, a] = e.v.split(':'); try { const q = await muat('q', s, a); d = [q[0], q[1], 'QS. ' + nama(e.v)]; } catch { d = 0; } if (k !== tok) return; }
+  const ket = SUMBER[e.src](e), l = (n, t) => ASMA[n] ? `<a class="btn line" href="#asma-${n}">${t(ASMA[n].n)}</a>` : '<span></span>';
+  main.innerHTML = `<div class="sheet list dz"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>${esc(e.n)}</h1>
+  <div class="asn"><p lang="ar">${e.ar}</p><b>${esc(e.arti)}</b><small>${i ? `Nama ke-${i} dari 99` : 'Nama yang paling agung'}</small></div>
+  <article class="dzi"><h2>Penjelasan</h2><p class="arti">${esc(e.pj)}</p></article>
+  <article class="dzi"><h2>Dalil</h2>${d ? `<p class="ayah" lang="ar">${esc(d[0])}</p><p class="arti">${esc(d[1])}</p><p class="src">${esc(d[2])}</p>` : '<p class="arti">Ayatnya belum bisa dimuat. <button class="btn" id="ulang">Coba lagi</button></p>'}${ket ? `<p class="ket">${esc(ket)}</p>` : ''}${e.v ? `<a class="btn" href="#qs-${e.v.replace(':', '-')}">Jurnalkan ayat ini</a>` : ''}</article>
+  <article class="dzi asa"><h2>Yang bisa diamalkan</h2><p class="arti">${esc(e.am)}</p></article>
+  <div class="asv">${l(i - 1, n => '‹ ' + esc(n))}${l(i + 1, n => esc(n) + ' ›')}</div>
+  <div class="foot"><span></span><a class="back" href="#asma">Kembali ke Asmaul Husna <span class="mini">${G.mawar()}</span></a></div></div>`;
+}
 function gambar() {
-  const k = ++tok, h = location.hash.slice(1), y = main.scrollTop, sama = rutK === h; rutK = h; stkSel = -1;
+  const k = ++tok, h = location.hash.slice(1), y = main.scrollTop, sama = rutK === h, dari = /^asma-(\d+)$/.exec(rutK); rutK = h; stkSel = -1;
   let m, nav = 'tracker', janji;
   if ((m = /^h-(\d+)$/.exec(h)) && m[1] >= 1 && m[1] <= 30) {
     nav = 'ayat'; const n = +m[1]; let v = P().days?.[n]?.v;
@@ -448,9 +468,11 @@ function gambar() {
   else if (h === 'catatan') { nav = 'catatan'; halCatatan(); }
   else if (h === 'dzikir') { nav = 'dzikir'; halDzikir(); }
   else if ((m = /^dz-(\w+)$/.exec(h)) && (m = DZIKIR.find(g => g.id === m[1]))) { nav = 'dzikir'; halDz(m); }
+  else if (h === 'asma') { nav = 'asma'; halAsma(); }
+  else if ((m = /^asma-(\d+)$/.exec(h)) && ASMA[m[1]]) { nav = 'asma'; janji = halNama(+m[1], k); }
   else halTracker();
   $$('#top a').forEach(x => x.dataset.n === nav ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
-  const pas = () => { if (k === tok) { main.scrollTop = sama ? y : 0; railBuat(); } }; janji ? janji.then(pas) : pas();
+  const pas = () => { if (k === tok) { main.scrollTop = sama ? y : 0; railBuat(); if (h === 'asma' && dari) $('#as-' + dari[1])?.scrollIntoView({ block: 'center' }); } }; janji ? janji.then(pas) : pas();
 }
 let akhirAyat = '';
 function rute() {
