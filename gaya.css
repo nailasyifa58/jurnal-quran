@@ -272,3 +272,30 @@ body.draw .stk{pointer-events:none}
  body:has(#suara){background:var(--gingham)}.qa>div{gap:8px}
 }
 @media(max-width:385px){.qa .txt{font-size:12px;white-space:nowrap}.qa.bunyi,.qa.tanda{padding-inline:8px}.qa>div{gap:4px}}
+/* mode buku */
+#main.buku{overflow:hidden;padding:12px 16px}
+.mus{height:100%;display:flex;flex-direction:column;gap:10px;position:relative}
+.mur{flex:1;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin:0 -16px}
+.mul{height:100%;position:relative;will-change:transform}.mul.jalan{transition:transform .28s ease-out}
+.lbr{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding:0 16px;container-type:size}
+.lbr:first-child{transform:translateX(-100%)}.lbr:last-child{transform:translateX(100%)}
+.hal{--w:min(100cqw - 32px,62cqh);--f:calc((var(--w) - 38px)/15.95);width:var(--w);height:min(100cqh,var(--w)*1.78);flex:none;position:relative;display:flex;flex-direction:column;padding:12px 19px 8px;box-sizing:border-box;background:var(--paper);color:#2f1a20;border-radius:10px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6.5px #e59aaa,inset 0 0 0 9px var(--paper),inset 0 0 0 10px #f3c3cc,0 3px 14px #a8475e29}
+.lbr.dua .hal{--w:min(50cqw - 16px,62cqh)}.lbr.dua .hal:first-child{border-radius:10px 0 0 10px;background:linear-gradient(to left,#f3dfd6,var(--paper) 7%)}.lbr.dua .hal:last-child{border-radius:0 10px 10px 0;background:linear-gradient(to right,#f3dfd6,var(--paper) 7%)}.hal.kosong{visibility:hidden}
+.hal header{display:flex;justify-content:space-between;font-size:12px;line-height:1.5;color:var(--soft);padding:0 2px}.hal footer{text-align:center;font-size:12px;line-height:1.5;color:var(--soft)}
+.mz{flex:1;min-height:0;display:grid;grid-template-rows:repeat(15,minmax(0,1fr));direction:rtl;font-size:var(--f);line-height:1;visibility:hidden}.hal.siap .mz{visibility:visible}.hal.siap .mw{display:none}
+.hal[data-hal="1"] .mz,.hal[data-hal="2"] .mz{grid-template-rows:repeat(8,minmax(0,1fr));padding-block:24%}
+.mt,.mb,.mj{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap}.mt p{margin:0;white-space:nowrap}
+.mz [data-ay]{cursor:pointer;border-radius:6px;outline-offset:2px}.mz .pilih{background:#fbdfe4}.mz .bunyi{color:#a8264a;background:#fdeef0}
+.mj span{width:100%;text-align:center;font-family:"Huruf Ayat","Amiri Quran",serif;font-size:.92em;line-height:1.62;color:var(--wine);background:var(--sand);border-radius:99px;box-shadow:inset 0 0 0 1.5px #e59aaa,inset 0 0 0 3.5px var(--paper),inset 0 0 0 4.5px #f3c3cc}
+.mw{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:30px;color:var(--soft)}
+.mun{flex:none;display:flex;justify-content:center;align-items:center;gap:10px}.mun .btn{background:var(--paper)}.mun [data-balik]{font-size:24px;line-height:1;min-width:48px;justify-content:center;padding:0 0 3px}
+.mun label{display:flex;align-items:center;gap:6px}.mun input{width:66px;min-height:42px;border:1px solid #d98b9c;border-radius:12px;text-align:center;font-size:16px;background:var(--paper);color:var(--ink)}
+.may{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,640px);max-height:52%;overflow-y:auto;box-sizing:border-box;background:var(--paper);border-radius:20px;padding:12px 18px 16px;box-shadow:0 0 0 1.5px #eeb6c1,0 8px 30px #7a304555;z-index:3}.may p{margin:2px 0 14px}
+.mah{display:flex;justify-content:space-between;align-items:center}.mah b{font-weight:600;color:var(--wine)}.mah button{width:44px;height:44px;margin-right:-10px;border:0;background:none;color:var(--wine);display:grid;place-items:center}.mat{display:flex;flex-wrap:wrap;gap:8px}
+.qlj.bku{background:#f9ccd5;color:var(--ink)}.bkl{margin-bottom:18px}
+@media(max-width:640px){
+ #main.buku{padding:6px 10px max(12px,env(safe-area-inset-bottom))}.mur{margin:0 -10px}.lbr{padding:0 10px}.mus{gap:8px}
+ .hal{--w:min(100cqw - 20px,64cqh);--f:calc((var(--w) - 28px)/15.95);padding:10px 14px 7px}.hal header,.hal footer{font-size:11px}
+ .mun{gap:7px}.mun label{font-size:13px}.mun input{width:58px}.may .btn{padding:0 13px}
+}
+.may:not([hidden]){display:flex;flex-direction:column}.may p{flex:0 1 auto;min-height:0;overflow-y:auto}.mah,.mat{flex:none}

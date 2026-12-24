@@ -445,8 +445,9 @@ function halQuran() {
   cur = { id: '', def: {} }; const b = akhirBaca();
   main.innerHTML = `<div class="sheet list"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>Al-Qur'an</h1>
   ${b ? `<a class="qlj" href="#quran-${b[0]}-${b[1]}"><span>Lanjutkan membaca</span><b>${esc(SURAT[b[0] - 1][0])}, ayat ${b[1]}</b></a>` : ''}
+  <a class="qlj bku" href="#buku"><span>Mode buku</span><b>Buka mushaf${+localStorage.getItem(HB) ? ', halaman ' + +localStorage.getItem(HB) : ''}</b></a>
   <input id="cariq" type="search" placeholder="Cari surat, misalnya Yasin atau 36" aria-label="Cari surat">
-  <div class="qd">${SURAT.map((x, i) => `<a href="#quran-${i + 1}" data-c="${polos(x[0] + x[1])}"><i>${i + 1}</i><span><b>${esc(x[0])}</b><small>${esc(x[1])}, ${x[2]} ayat</small></span></a>`).join('')}</div><p id="nihilq" class="src" hidden>Surat tidak ditemukan. Coba ejaan lain atau nomor suratnya.</p></div>`;
+  <div class="qd">${SURAT.map((x, i) => `<a href="#quran-${i + 1}" data-c="${polos(x[0] + x[1])}"><i>${i + 1}</i><span><b>${esc(x[0])}</b><small>${esc(x[1])}, ${x[2]} ayat</small></span></a>`).join('')}</div><p id="nihilq" class="src" hidden>Surat tidak ditemukan. Coba ejaan lain atau nomor suratnya.</p><p class="src">Mode buku: mushaf Madinah dari King Fahd Complex, hurufnya dimuat dari Quran.com.</p></div>`;
 }
 async function halBaca(s, a, k) {
   cur = { id: '', def: {} }; let r;
@@ -457,6 +458,7 @@ async function halBaca(s, a, k) {
   main.innerHTML = `<div class="sheet list dz qb${tj ? '' : ' polos'}"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>${esc(x[0])}</h1><p class="asp">${esc(x[1])}, ${x[2]} ayat</p>
   <div class="qal"><button class="btn line" id="tj" aria-pressed="${tj}">${tj ? 'Sembunyikan' : 'Tampilkan'} arti</button><label>Ke ayat <input type="number" inputmode="numeric" id="q-a" min="1" max="${x[2]}" value="${a || 1}"></label></div>
   <div class="qal qsr"><button class="btn wine" id="qputar">Putar surat</button><label>Qari <select id="qari">${QARI.map((q, i) => `<option value="${i}"${q === qari() ? ' selected' : ''}>${esc(q[0])}</option>`).join('')}</select></label></div>
+  <a class="btn bkl" href="#buku-${s}-${a || 1}">Buka di mode buku</a>
   ${s === 1 || s === 9 ? '' : `<p class="ayah bis" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>`}
   ${r.map(([, n, ar, t]) => `<article class="qa${b && b[0] === s && b[1] === n ? ' tanda' : ''}" id="qa-${n}"><p class="ayah" lang="ar">${esc(ar.trim())} <span class="no">۝${arab(n)}</span></p><p class="arti">${n}. ${esc(t)}</p><div><button class="txt" data-putar="${s}:${n}">Putar</button><button class="txt" data-baca="${s}:${n}">${b && b[0] === s && b[1] === n ? 'Terakhir dibaca ✓' : 'Tandai terakhir dibaca'}</button><a class="txt" href="#qs-${s}-${n}">${docs.has(`e-${s}-${n}`) ? 'Buka jurnalku' : 'Jurnalkan'}</a></div></article>`).join('')}
   <p class="src">Teks dan terjemahan: Kementerian Agama RI. Murottal: everyayah.com.</p><div class="asv">${l(s - 1, n => '‹ ' + n)}${l(s + 1, n => n + ' ›')}</div>
@@ -466,6 +468,7 @@ const keAyat = n => $('#qa-' + n)?.scrollIntoView({ block: 'start' });
 function tandaiBaca(v) {
   const lama = P().baca, [, n] = v.split(':'); ubah('profil', p => { p.baca = lama === v ? '' : v; });
   $$('.qa', main).forEach(x => { const t = x.id === 'qa-' + n && lama !== v; x.classList.toggle('tanda', t); $('[data-baca]', x).textContent = t ? 'Terakhir dibaca ✓' : 'Tandai terakhir dibaca'; });
+  const m = $('.may [data-baca]', main); if (m) m.textContent = lama !== v ? 'Terakhir dibaca ✓' : 'Tandai';
   if (lama !== v) tip(`Ditandai: ${nama(v)}.`);
 }
 
@@ -488,11 +491,12 @@ const lompatAyat = n => { if (!sr) return; const a = sr.a + n; if (a >= 1 && a <
 const jeda = () => suara.paused ? suara.play().catch(() => {}) : suara.pause();
 function tutupSuara() { sr = null; suara.pause(); suara.removeAttribute('src'); gbrSuara(); }
 function gbrSuara(ikut) {
+  suaraBuku(ikut);
   let el = $('#suara'); const jalan = !!sr && !suara.paused;
   for (const x of $$('.qa', main)) { const ini = sr && x.id === 'qa-' + sr.a && $('[data-putar]', x).dataset.putar === sr.s + ':' + sr.a; x.classList.toggle('bunyi', !!ini); $('[data-putar]', x).textContent = ini && jalan ? 'Jeda' : 'Putar'; if (ini && ikut) { const r = x.getBoundingClientRect(), m = main.getBoundingClientRect(); if (r.top < m.top || r.bottom > m.bottom) x.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } }
   if (!sr) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'suara'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Pemutar murottal'); el.innerHTML = `<a></a><button data-p="mundur" aria-label="Ayat sebelumnya">${ikon('mundur')}</button><button data-p="jeda"></button><button data-p="maju" aria-label="Ayat berikutnya">${ikon('maju')}</button><button data-p="tutup" aria-label="Tutup pemutar">${ikon('tutup')}</button>`; $('#shell').after(el); el.onclick = e => { const k = e.target.closest('button')?.dataset.p; if (k === 'jeda') jeda(); else if (k === 'tutup') tutupSuara(); else if (k) lompatAyat(k === 'maju' ? 1 : -1); }; }
-  const t = $('a', el); t.href = `#quran-${sr.s}-${sr.a}`; t.innerHTML = `<b>${esc(SURAT[sr.s - 1][0])}: ${sr.a}</b><span>${sr.bis ? 'Basmalah' : esc(qari()[0])}</span>`;
+  const t = $('a', el); t.href = `#${$('.mus', main) ? 'buku' : 'quran'}-${sr.s}-${sr.a}`; t.innerHTML = `<b>${esc(SURAT[sr.s - 1][0])}: ${sr.a}</b><span>${sr.bis ? 'Basmalah' : esc(qari()[0])}</span>`;
   const b = $('[data-p=jeda]', el); b.innerHTML = ikon(jalan ? 'jeda' : 'main'); b.setAttribute('aria-label', jalan ? 'Jeda' : 'Putar');
   $('[data-p=mundur]', el).disabled = sr.a <= 1; $('[data-p=maju]', el).disabled = sr.a >= SURAT[sr.s - 1][2];
 }
@@ -500,6 +504,76 @@ suara.addEventListener('play', () => gbrSuara()); suara.addEventListener('pause'
 suara.addEventListener('ended', () => { if (!sr) return; if (sr.bis) return putarAyat(sr.s, sr.a, false, sr.cad); if (sr.a < SURAT[sr.s - 1][2]) lompatAyat(1); else { tip(`Selesai: ${SURAT[sr.s - 1][0]}.`); tutupSuara(); } });
 suara.addEventListener('error', () => { if (!sr || !suara.getAttribute('src')) return; if (!sr.cad && navigator.onLine) return putarAyat(sr.s, sr.a, sr.bis, true); suara.pause(); gbrSuara(); tip(navigator.onLine ? 'Suara belum bisa diputar. Coba lagi sebentar.' : 'Murottal butuh internet.', 'Coba lagi', () => sr && putarAyat(sr.s, sr.a, sr.bis)); });
 if ('mediaSession' in navigator) for (const [k, fn] of [['play', jeda], ['pause', jeda], ['previoustrack', () => lompatAyat(-1)], ['nexttrack', () => lompatAyat(1)]]) try { navigator.mediaSession.setActionHandler(k, fn); } catch {}
+
+/* ---------- mode buku: halaman mushaf Madinah, 604 halaman ---------- */
+// data/mushaf.json: p = tiap halaman [baris, letak tanda akhir ayat]; baris > 0 jumlah huruf, 0 basmalah, < 0 judul surat. Huruf tiap halaman dari Quran.com.
+const HB = 'jurnal-quran-hal', hurufH = {}; let mus = null, bk = null; // bk = { p, dua }
+const lebarDua = () => main.clientWidth >= 900 && main.clientWidth > main.clientHeight;
+const muatHuruf = p => hurufH[p] ||= (async () => { const x = new FontFace('Mushaf' + p, `url(https://verses.quran.com/fonts/quran/hafs/v2/woff2/p${p}.woff2)`); await x.load(); document.fonts.add(x); })().catch(e => { delete hurufH[p]; throw e; });
+async function muatMushaf() {
+  if (mus) return mus; const d = await berkas('mushaf'), ay = [], awal = []; let n = 0;
+  SURAT.forEach((x, i) => { for (let a = 1; a <= x[2]; a++) ay.push([i + 1, a]); }); for (const [, E] of d.p) { awal.push(n); n += E.length; }
+  return mus = { ...d, ay, awal, hal: (s, a) => { const i = SURAT.slice(0, s - 1).reduce((m, x) => m + x[2], 0) + a - 1; let p = 604; while (awal[p - 1] > i) p--; return p; } };
+}
+function isiHal(p) {
+  if (p < 1 || p > 604) return '<div class="hal kosong"></div>';
+  const [L, E] = mus.p[p - 1], i0 = mus.awal[p - 1], [s0] = mus.ay[i0], hrf = (a, b) => { let t = ''; for (; a < b; a++) t += String.fromCharCode(0xfc41 + a); return t; }; let k = 0, j = 0;
+  const baris = L.map(x => {
+    if (x < 0) return `<div class="mj"><span>سورة ${mus.n[-x - 1]}</span></div>`;
+    if (!x) return `<div class="mb"><span style="font-family:Mushaf1">${hrf(0, 4)}</span></div>`;
+    let t = ''; const u = k + x; while (k < u) { const b = Math.min(u, E[j] + 1), v = mus.ay[i0 + j].join(':'); t += `<span data-ay="${v}" role="button" tabindex="0" aria-label="${esc(nama(v))}">${hrf(k, b)}</span>`; k = b; if (k > E[j]) j++; }
+    return `<div class="mt"><p>${t}</p></div>`;
+  }).join('');
+  return `<section class="hal" data-hal="${p}" aria-label="Halaman ${p}"><header><span>Juz ${mus.j.filter(x => x <= i0).length}</span><span>${esc(SURAT[s0 - 1][0])}</span></header><div class="mz" lang="ar" style="font-family:Mushaf${p}">${baris}</div><footer>${p}</footer><div class="mw">Membuka halaman…</div></section>`;
+}
+// Di layar lebar halaman ganjil ada di kanan, seperti mushaf cetak.
+const lembar = p => bk.dua ? (p = p % 2 ? p : p - 1, `<div class="lbr dua">${isiHal(p + 1)}${isiHal(p)}</div>`) : `<div class="lbr">${isiHal(p)}</div>`;
+async function hurufHal(el) {
+  const p = +el.dataset.hal, w = $('.mw', el);
+  try { await Promise.all([muatHuruf(p), muatHuruf(1)]); el.classList.add('siap'); } catch { w.innerHTML = 'Halaman ini belum tersimpan, jadi butuh internet. <button class="btn" data-ulanghal>Coba lagi</button>'; }
+}
+function gbrBuku() {
+  bk.dua = lebarDua(); if (bk.dua && bk.p % 2 === 0) bk.p--; const l = bk.dua ? 2 : 1, p = bk.p, r = $('.mur', main);
+  r.innerHTML = `<div class="mul">${[p + l, p, p - l].map(lembar).join('')}</div>`; $$('.hal[data-hal]', r).forEach(hurufHal);
+  $('#mhal').value = p; $('[data-balik="1"]', main).disabled = p + l > 604; $('[data-balik="-1"]', main).disabled = p <= 1;
+  try { localStorage.setItem(HB, p); } catch {} rutK = 'buku-' + p; history.replaceState(null, '', '#' + rutK); tutupAyat(); gbrSuara();
+}
+function balikHal(n) {
+  if (!bk || bk.gerak) return; const l = bk.dua ? 2 : 1, p = bk.p + n * l, t = $('.mul', main); if (p < 1 || p > 604) { t.style.transform = ''; return; }
+  const k = tok, usai = () => { if (k !== tok || !bk?.gerak) return; bk.gerak = false; bk.p = p; gbrBuku(); }; bk.gerak = true;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return usai();
+  t.classList.add('jalan'); t.style.transform = `translateX(${n * 100}%)`; setTimeout(usai, 300);
+}
+async function halBuku(p, a, k) {
+  cur = { id: '', def: {} }; main.innerHTML = '<p class="wait">Membuka mushaf…</p>';
+  try { await muatMushaf(); } catch { if (k === tok) main.innerHTML = '<p class="wait">Mushaf belum bisa dimuat. <button class="btn" id="ulang">Coba lagi</button></p>'; return; }
+  if (k !== tok) return; const b = akhirBaca();
+  bk = { p: a ? mus.hal(p, a) : p || +localStorage.getItem(HB) || (b ? mus.hal(...b) : 1) }; if (!(bk.p >= 1 && bk.p <= 604)) bk.p = 1;
+  main.innerHTML = `<div class="mus"><div class="mur"></div><div class="mun"><a class="btn line" href="#quran">Daftar surat</a><button class="btn line" data-balik="1" aria-label="Halaman berikutnya">‹</button><label>Hal. <input type="number" inputmode="numeric" id="mhal" min="1" max="604" aria-label="Nomor halaman"></label><button class="btn line" data-balik="-1" aria-label="Halaman sebelumnya">›</button></div><div class="may" hidden></div></div>`;
+  gbrBuku(); geserHal($('.mur', main));
+}
+function geserHal(r) {
+  let x0 = null, y0, dx = 0;
+  r.onpointerdown = e => { if (!e.isPrimary || bk.gerak || e.button) { x0 = null; return; } x0 = e.clientX; y0 = e.clientY; dx = 0; bk.seret = false; };
+  r.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; if (!bk.seret) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; bk.seret = true; try { r.setPointerCapture(e.pointerId); } catch {} } $('.mul', r).style.transform = `translateX(${dx}px)`; };
+  r.onpointerup = r.onpointercancel = e => { if (x0 === null) return; x0 = null; if (!bk.seret) return; if (e.type === 'pointerup' && Math.abs(dx) > 50) balikHal(dx > 0 ? 1 : -1); else $('.mul', r).style.transform = ''; };
+}
+async function bukaAyat(v) {
+  const el = $('.may', main), [s, a] = v.split(':').map(Number), k = tok; bk.v = v; let t;
+  try { t = (await berkas('q' + PAKET.q[s - 1])).find(x => x[0] === s && x[1] === a)[3]; } catch { t = 'Arti ayat ini belum bisa dimuat.'; }
+  if (k !== tok || bk.v !== v) return;
+  el.innerHTML = `<div class="mah"><b>${esc(nama(v))}</b><button data-tutupay aria-label="Tutup arti">${ikon('tutup')}</button></div><p>${esc(t)}</p><div class="mat"><button class="btn wine" data-putar="${v}">Putar</button><button class="btn line" data-baca="${v}">${P().baca === v ? 'Terakhir dibaca ✓' : 'Tandai'}</button><a class="btn line" href="#qs-${s}-${a}">${docs.has(`e-${s}-${a}`) ? 'Buka jurnalku' : 'Jurnalkan'}</a></div>`;
+  el.hidden = false; gbrSuara();
+}
+function tutupAyat() { if (bk) bk.v = ''; const el = $('.may', main); if (el) el.hidden = true; $$('.pilih', main).forEach(x => x.classList.remove('pilih')); }
+function suaraBuku(ikut) {
+  if (!$('.mus', main) || !bk) return; const v = sr ? sr.s + ':' + sr.a : '';
+  if (ikut && sr) { const p = mus.hal(sr.s, sr.a), l = bk.dua ? 2 : 1; if (p < bk.p || p >= bk.p + l) { if (p === bk.p + l) return balikHal(1); bk.p = p; return gbrBuku(); } }
+  $$('[data-ay]', main).forEach(x => { x.classList.toggle('bunyi', x.dataset.ay === v); x.classList.toggle('pilih', x.dataset.ay === bk.v); });
+  const b = $('.may [data-putar]', main); if (b) b.textContent = b.dataset.putar === v && !suara.paused ? 'Jeda' : 'Putar';
+}
+addEventListener('resize', () => { if ($('.mus', main) && bk && lebarDua() !== bk.dua) gbrBuku(); });
+addEventListener('keydown', e => { if (!$('.mus', main) || e.target.matches('input,select')) return; if (e.key === 'ArrowLeft') balikHal(1); else if (e.key === 'ArrowRight') balikHal(-1); else if (e.key === 'Escape') tutupAyat(); else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.ay) { e.preventDefault(); bukaAyat(e.target.dataset.ay); } });
 
 /* ---------- asmaul husna ---------- */
 const SUMBER = { q: () => '', s: e => `Nama ini disebut dalam hadits (HR. ${e.hr}).`, m: () => 'Nama ini ada dalam daftar asmaul husna yang populer. Dalil di atas menunjukkan maknanya, bukan menyebutnya langsung sebagai nama Allah.' };
@@ -533,10 +607,12 @@ function gambar() {
   else if (h === 'dzikir') { nav = 'dzikir'; halDzikir(); }
   else if ((m = /^dz-(\w+)$/.exec(h)) && (m = DZIKIR.find(g => g.id === m[1]))) { nav = 'dzikir'; halDz(m); }
   else if (h === 'quran') { nav = 'quran'; halQuran(); }
+  else if ((m = /^buku(?:-(\d+)(?:-(\d+))?)?$/.exec(h)) && (!m[2] || sah(+m[1], +m[2]))) { nav = 'quran'; janji = halBuku(+m[1] || 0, +m[2] || 0, k); }
   else if ((m = /^quran-(\d+)(?:-(\d+))?$/.exec(h)) && sah(+m[1], +(m[2] || 1))) { nav = 'quran'; keA = +m[2] || 0; janji = halBaca(+m[1], keA, k); }
   else if (h === 'asma') { nav = 'asma'; halAsma(); }
   else if ((m = /^asma-(\d+)$/.exec(h)) && ASMA[m[1]]) { nav = 'asma'; janji = halNama(+m[1], k); }
   else halTracker();
+  main.classList.toggle('buku', h.startsWith('buku'));
   $$('#top a').forEach(x => x.dataset.n === nav ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   const pas = () => { if (k === tok) { main.scrollTop = sama ? y : 0; railBuat(); if (keA && !sama) keAyat(keA); if (nav === 'quran') gbrSuara(); if (h === 'asma' && dari) $('#as-' + dari[1])?.scrollIntoView({ block: 'center' }); } }; janji ? janji.then(pas) : pas();
 }
@@ -550,12 +626,16 @@ function rute() {
 addEventListener('hashchange', () => { tutupTip(); rute(); });
 
 main.addEventListener('click', e => {
+  if (bk && $('.mur', main)?.contains(e.target)) { if (bk.seret) { bk.seret = false; return; } const y = e.target.closest('[data-ay]'); if (y) return y.dataset.ay === bk.v ? tutupAyat() : bukaAyat(y.dataset.ay); if (!e.target.closest('button')) return tutupAyat(); }
   const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
   if (d.a) { if (d.a === 'buang') return buangStk(stkSel); const i = stkSel; ubah(cur.id, x => { x.st[i].w = Math.min(1, Math.max(.04, x.st[i].w * (d.a === 'besar' ? 1.18 : .85))); }, 'st' + i); return tata(); }
   if (d.mode) { ubah('profil', p => { p.mode = d.mode; if (d.mode === 'urut' && cur.v) [p.ns, p.na] = geser(cur.v, 1).split(':').map(Number); }); return gambar(); }
   if (d.g) return pakai(geser(cur.v, +d.g));
   if (d.del) { const lama = clone(docs.get(d.del)); docs.delete(d.del); dirty.add(d.del); simpanNanti(); halCatatan(); return tip('Catatan dihapus.', 'Batalkan', () => { lama.up = Date.now(); docs.set(d.del, lama); dirty.add(d.del); simpanNanti(); if (location.hash === '#catatan') halCatatan(); }); }
   if (d.hit) return ketukDz(b);
+  if (d.balik) return balikHal(+d.balik);
+  if ('tutupay' in d) return tutupAyat();
+  if ('ulanghal' in d) { b.parentNode.textContent = 'Membuka halaman…'; return $$('.hal[data-hal]', main).forEach(hurufHal); }
   if (d.putar) { const [s, a] = d.putar.split(':').map(Number); return sr && sr.s === s && sr.a === a ? jeda() : putarAyat(s, a); }
   if (b.id === 'qputar') { const s = +/^#quran-(\d+)/.exec(location.hash)[1]; return putarAyat(s, 1, s !== 1 && s !== 9); }
   if (d.baca) return ready ? tandaiBaca(d.baca) : tip('Tunggu sebentar, catatan masih dimuat.');
@@ -577,6 +657,7 @@ main.addEventListener('change', e => {
   if ('ns' in d) { ubah('profil', p => { p.ns = +t.value; p.na = 1; }); gambar(); }
   if ('na' in d) { const n = Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)); t.value = n; ubah('profil', p => { p.na = n; p.ns ||= 1; }); }
   if (t.id === 'qari') { try { localStorage.setItem(QK, t.value); } catch {} if (sr) suara.paused ? tutupSuara() : putarAyat(sr.s, sr.a, sr.bis); return; }
+  if (t.id === 'mhal') { const p = Math.min(604, Math.max(1, Math.round(+t.value) || bk.p)); bk.p = p; t.blur(); return gbrBuku(); }
   if (t.id === 'q-a') { t.value = Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)); keAyat(t.value); }
   if (t.id === 'p-s') pakai(t.value + ':1');
   if (t.id === 'p-a') pakai($('#p-s').value + ':' + Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)));
