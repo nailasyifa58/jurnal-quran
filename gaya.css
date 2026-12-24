@@ -259,3 +259,16 @@ body.draw .stk{pointer-events:none}
  .qa{padding:14px 0 8px}.qa .arti{font-size:14px}.qa .txt{font-size:13px}
 }
 @media(max-width:385px){#top a{font-size:12px;padding:8px 5px}}
+/* murottal */
+.qsr select{min-height:42px;max-width:220px;border:1px solid #d98b9c;border-radius:12px;padding:0 10px;font-size:15px;background:var(--paper);color:var(--ink)}
+.qa.bunyi{background:var(--sand2);border-radius:16px;padding-inline:14px}
+#suara{flex:none;display:flex;align-items:center;gap:4px;padding:6px 14px max(6px,env(safe-area-inset-bottom));background:var(--slate);border-top:1.5px solid #eeb6c1}
+#suara a{flex:1;min-width:0;display:grid;color:var(--ink);text-decoration:none;line-height:1.35}#suara b,#suara span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#suara b{font-weight:600}#suara span{font-size:13px;color:var(--soft)}
+#suara button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--wine);display:grid;place-items:center}#suara button:disabled{opacity:.35}#suara [data-p=jeda]{background:var(--wine);color:#fff}
+@media(max-width:640px){
+ .qsr select{font-size:14px;max-width:150px}
+ #suara{margin:0 16px max(18px,env(safe-area-inset-bottom));padding:6px 6px 6px 16px;border:0;border-radius:20px;box-shadow:0 0 0 1.5px #eeb6c1,0 4px 14px #a8475e2e;gap:0}
+ #suara b{font-size:14px}#suara span{font-size:12px}#suara button{width:42px;height:42px}
+ body:has(#suara){background:var(--gingham)}.qa>div{gap:8px}
+}
+@media(max-width:385px){.qa .txt{font-size:12px;white-space:nowrap}.qa.bunyi,.qa.tanda{padding-inline:8px}.qa>div{gap:4px}}

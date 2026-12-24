@@ -456,9 +456,10 @@ async function halBaca(s, a, k) {
   const x = SURAT[s - 1], b = akhirBaca(), tj = localStorage.getItem(TJ) !== '0', l = (n, t) => SURAT[n - 1] ? `<a class="btn line" href="#quran-${n}">${t(esc(SURAT[n - 1][0]))}</a>` : '<span></span>';
   main.innerHTML = `<div class="sheet list dz qb${tj ? '' : ' polos'}"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>${esc(x[0])}</h1><p class="asp">${esc(x[1])}, ${x[2]} ayat</p>
   <div class="qal"><button class="btn line" id="tj" aria-pressed="${tj}">${tj ? 'Sembunyikan' : 'Tampilkan'} arti</button><label>Ke ayat <input type="number" inputmode="numeric" id="q-a" min="1" max="${x[2]}" value="${a || 1}"></label></div>
+  <div class="qal qsr"><button class="btn wine" id="qputar">Putar surat</button><label>Qari <select id="qari">${QARI.map((q, i) => `<option value="${i}"${q === qari() ? ' selected' : ''}>${esc(q[0])}</option>`).join('')}</select></label></div>
   ${s === 1 || s === 9 ? '' : `<p class="ayah bis" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>`}
-  ${r.map(([, n, ar, t]) => `<article class="qa${b && b[0] === s && b[1] === n ? ' tanda' : ''}" id="qa-${n}"><p class="ayah" lang="ar">${esc(ar.trim())} <span class="no">۝${arab(n)}</span></p><p class="arti">${n}. ${esc(t)}</p><div><button class="txt" data-baca="${s}:${n}">${b && b[0] === s && b[1] === n ? 'Terakhir dibaca ✓' : 'Tandai terakhir dibaca'}</button><a class="txt" href="#qs-${s}-${n}">${docs.has(`e-${s}-${n}`) ? 'Buka jurnalku' : 'Jurnalkan'}</a></div></article>`).join('')}
-  <p class="src">Teks dan terjemahan: Kementerian Agama RI.</p><div class="asv">${l(s - 1, n => '‹ ' + n)}${l(s + 1, n => n + ' ›')}</div>
+  ${r.map(([, n, ar, t]) => `<article class="qa${b && b[0] === s && b[1] === n ? ' tanda' : ''}" id="qa-${n}"><p class="ayah" lang="ar">${esc(ar.trim())} <span class="no">۝${arab(n)}</span></p><p class="arti">${n}. ${esc(t)}</p><div><button class="txt" data-putar="${s}:${n}">Putar</button><button class="txt" data-baca="${s}:${n}">${b && b[0] === s && b[1] === n ? 'Terakhir dibaca ✓' : 'Tandai terakhir dibaca'}</button><a class="txt" href="#qs-${s}-${n}">${docs.has(`e-${s}-${n}`) ? 'Buka jurnalku' : 'Jurnalkan'}</a></div></article>`).join('')}
+  <p class="src">Teks dan terjemahan: Kementerian Agama RI. Murottal: everyayah.com.</p><div class="asv">${l(s - 1, n => '‹ ' + n)}${l(s + 1, n => n + ' ›')}</div>
   <div class="foot"><span></span><a class="back" href="#quran">Kembali ke daftar surat <span class="mini">${G.mawar()}</span></a></div></div>`;
 }
 const keAyat = n => $('#qa-' + n)?.scrollIntoView({ block: 'start' });
@@ -467,6 +468,38 @@ function tandaiBaca(v) {
   $$('.qa', main).forEach(x => { const t = x.id === 'qa-' + n && lama !== v; x.classList.toggle('tanda', t); $('[data-baca]', x).textContent = t ? 'Terakhir dibaca ✓' : 'Tandai terakhir dibaca'; });
   if (lama !== v) tip(`Ditandai: ${nama(v)}.`);
 }
+
+/* ---------- murottal: suara diputar langsung dari internet, per ayat ---------- */
+// [nama qari, folder everyayah.com, edisi cdn.islamic.network sebagai cadangan]
+const QARI = [['Mishary Alafasy', 'Alafasy_128kbps', '128/ar.alafasy'], ['Maher Al-Muaiqly', 'MaherAlMuaiqly128kbps', '128/ar.mahermuaiqly'], ['Abdurrahman As-Sudais', 'Abdurrahmaan_As-Sudais_192kbps', '192/ar.abdurrahmaansudais'], ['Mahmud Khalil Al-Husary', 'Husary_128kbps', '128/ar.husary']];
+const QK = 'jurnal-quran-qari', IK = { main: 'M8 5v14l11-7z', jeda: 'M7 5h4v14H7zM13 5h4v14h-4z', mundur: 'M6 5h2.5v14H6zM19 5v14L9 12z', maju: 'M15.500 5H18v14h-2.500zM5 5v14l10-7z', tutup: 'M6.400 5L12 10.600 17.600 5 19 6.400 13.400 12l5.600 5.600-1.400 1.400-5.600-5.600L6.400 19 5 17.600 10.600 12 5 6.400z' };
+const ikon = k => `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="${IK[k]}"/></svg>`;
+const suara = new Audio(), susulan = new Audio(); susulan.preload = 'auto'; susulan.muted = true;
+let sr = null; // { s, a, bis, cad }: surat, ayat, sedang basmalah, memakai sumber cadangan
+const qari = () => QARI[+localStorage.getItem(QK)] || QARI[0];
+const tiga = n => String(n).padStart(3, '0');
+const alamat = (s, a, cad) => cad ? `https://cdn.islamic.network/quran/audio/${qari()[2]}/${SURAT.slice(0, s - 1).reduce((n, x) => n + x[2], 0) + a}.mp3` : `https://everyayah.com/data/${qari()[1]}/${tiga(s)}${tiga(a)}.mp3`;
+function putarAyat(s, a, bis = false, cad = false) {
+  sr = { s, a, bis, cad }; suara.src = bis ? alamat(1, 1, cad) : alamat(s, a, cad); suara.play().catch(() => {}); gbrSuara(true);
+  const nx = bis ? a : a + 1; if (nx <= SURAT[s - 1][2]) susulan.src = alamat(s, nx, cad);
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${SURAT[s - 1][0]}, ayat ${a}`, artist: qari()[0], album: "Al-Qur'an", artwork: [{ src: 'ikon-512.png', sizes: '512x512', type: 'image/png' }] });
+}
+const lompatAyat = n => { if (!sr) return; const a = sr.a + n; if (a >= 1 && a <= SURAT[sr.s - 1][2]) putarAyat(sr.s, a, false, sr.cad); };
+const jeda = () => suara.paused ? suara.play().catch(() => {}) : suara.pause();
+function tutupSuara() { sr = null; suara.pause(); suara.removeAttribute('src'); gbrSuara(); }
+function gbrSuara(ikut) {
+  let el = $('#suara'); const jalan = !!sr && !suara.paused;
+  for (const x of $$('.qa', main)) { const ini = sr && x.id === 'qa-' + sr.a && $('[data-putar]', x).dataset.putar === sr.s + ':' + sr.a; x.classList.toggle('bunyi', !!ini); $('[data-putar]', x).textContent = ini && jalan ? 'Jeda' : 'Putar'; if (ini && ikut) { const r = x.getBoundingClientRect(), m = main.getBoundingClientRect(); if (r.top < m.top || r.bottom > m.bottom) x.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } }
+  if (!sr) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'suara'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Pemutar murottal'); el.innerHTML = `<a></a><button data-p="mundur" aria-label="Ayat sebelumnya">${ikon('mundur')}</button><button data-p="jeda"></button><button data-p="maju" aria-label="Ayat berikutnya">${ikon('maju')}</button><button data-p="tutup" aria-label="Tutup pemutar">${ikon('tutup')}</button>`; $('#shell').after(el); el.onclick = e => { const k = e.target.closest('button')?.dataset.p; if (k === 'jeda') jeda(); else if (k === 'tutup') tutupSuara(); else if (k) lompatAyat(k === 'maju' ? 1 : -1); }; }
+  const t = $('a', el); t.href = `#quran-${sr.s}-${sr.a}`; t.innerHTML = `<b>${esc(SURAT[sr.s - 1][0])}: ${sr.a}</b><span>${sr.bis ? 'Basmalah' : esc(qari()[0])}</span>`;
+  const b = $('[data-p=jeda]', el); b.innerHTML = ikon(jalan ? 'jeda' : 'main'); b.setAttribute('aria-label', jalan ? 'Jeda' : 'Putar');
+  $('[data-p=mundur]', el).disabled = sr.a <= 1; $('[data-p=maju]', el).disabled = sr.a >= SURAT[sr.s - 1][2];
+}
+suara.addEventListener('play', () => gbrSuara()); suara.addEventListener('pause', () => gbrSuara());
+suara.addEventListener('ended', () => { if (!sr) return; if (sr.bis) return putarAyat(sr.s, sr.a, false, sr.cad); if (sr.a < SURAT[sr.s - 1][2]) lompatAyat(1); else { tip(`Selesai: ${SURAT[sr.s - 1][0]}.`); tutupSuara(); } });
+suara.addEventListener('error', () => { if (!sr || !suara.getAttribute('src')) return; if (!sr.cad && navigator.onLine) return putarAyat(sr.s, sr.a, sr.bis, true); suara.pause(); gbrSuara(); tip(navigator.onLine ? 'Suara belum bisa diputar. Coba lagi sebentar.' : 'Murottal butuh internet.', 'Coba lagi', () => sr && putarAyat(sr.s, sr.a, sr.bis)); });
+if ('mediaSession' in navigator) for (const [k, fn] of [['play', jeda], ['pause', jeda], ['previoustrack', () => lompatAyat(-1)], ['nexttrack', () => lompatAyat(1)]]) try { navigator.mediaSession.setActionHandler(k, fn); } catch {}
 
 /* ---------- asmaul husna ---------- */
 const SUMBER = { q: () => '', s: e => `Nama ini disebut dalam hadits (HR. ${e.hr}).`, m: () => 'Nama ini ada dalam daftar asmaul husna yang populer. Dalil di atas menunjukkan maknanya, bukan menyebutnya langsung sebagai nama Allah.' };
@@ -505,7 +538,7 @@ function gambar() {
   else if ((m = /^asma-(\d+)$/.exec(h)) && ASMA[m[1]]) { nav = 'asma'; janji = halNama(+m[1], k); }
   else halTracker();
   $$('#top a').forEach(x => x.dataset.n === nav ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
-  const pas = () => { if (k === tok) { main.scrollTop = sama ? y : 0; railBuat(); if (keA && !sama) keAyat(keA); if (h === 'asma' && dari) $('#as-' + dari[1])?.scrollIntoView({ block: 'center' }); } }; janji ? janji.then(pas) : pas();
+  const pas = () => { if (k === tok) { main.scrollTop = sama ? y : 0; railBuat(); if (keA && !sama) keAyat(keA); if (nav === 'quran') gbrSuara(); if (h === 'asma' && dari) $('#as-' + dari[1])?.scrollIntoView({ block: 'center' }); } }; janji ? janji.then(pas) : pas();
 }
 let akhirAyat = '';
 function rute() {
@@ -523,6 +556,8 @@ main.addEventListener('click', e => {
   if (d.g) return pakai(geser(cur.v, +d.g));
   if (d.del) { const lama = clone(docs.get(d.del)); docs.delete(d.del); dirty.add(d.del); simpanNanti(); halCatatan(); return tip('Catatan dihapus.', 'Batalkan', () => { lama.up = Date.now(); docs.set(d.del, lama); dirty.add(d.del); simpanNanti(); if (location.hash === '#catatan') halCatatan(); }); }
   if (d.hit) return ketukDz(b);
+  if (d.putar) { const [s, a] = d.putar.split(':').map(Number); return sr && sr.s === s && sr.a === a ? jeda() : putarAyat(s, a); }
+  if (b.id === 'qputar') { const s = +/^#quran-(\d+)/.exec(location.hash)[1]; return putarAyat(s, 1, s !== 1 && s !== 9); }
   if (d.baca) return ready ? tandaiBaca(d.baca) : tip('Tunggu sebentar, catatan masih dimuat.');
   if (b.id === 'tj') { const at = $$('.qa', main).find(x => x.getBoundingClientRect().bottom > main.getBoundingClientRect().top), on = $('.qb').classList.toggle('polos'); try { localStorage.setItem(TJ, on ? '0' : '1'); } catch {} b.setAttribute('aria-pressed', !on); b.textContent = (on ? 'Tampilkan' : 'Sembunyikan') + ' arti'; if (main.scrollTop > 400) at?.scrollIntoView(); return; }
   if (d.dz) { const h = hitung(); h.n = Object.fromEntries(Object.entries(h.n).filter(([k]) => !k.startsWith(d.dz + '-'))); catatHit(h); return gambar(); }
@@ -541,6 +576,7 @@ main.addEventListener('change', e => {
   if ('src' in d) { ubah('profil', p => { p.src = t.value; }); gambar(); }
   if ('ns' in d) { ubah('profil', p => { p.ns = +t.value; p.na = 1; }); gambar(); }
   if ('na' in d) { const n = Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)); t.value = n; ubah('profil', p => { p.na = n; p.ns ||= 1; }); }
+  if (t.id === 'qari') { try { localStorage.setItem(QK, t.value); } catch {} if (sr) suara.paused ? tutupSuara() : putarAyat(sr.s, sr.a, sr.bis); return; }
   if (t.id === 'q-a') { t.value = Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)); keAyat(t.value); }
   if (t.id === 'p-s') pakai(t.value + ':1');
   if (t.id === 'p-a') pakai($('#p-s').value + ':' + Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)));
