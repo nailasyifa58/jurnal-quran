@@ -299,5 +299,6 @@ body.draw .stk{pointer-events:none}
  .mun{gap:7px}.mun label{font-size:13px}.mun input{width:58px}.may .btn{padding:0 13px}
 }
 .may:not([hidden]){display:flex;flex-direction:column}.may p{flex:0 1 auto;min-height:0;overflow-y:auto}.mah,.mat{flex:none}
-/* tiap font mushaf punya kerning yang menumpuk kata pertama dan kedua di halaman, jadi dimatikan */
+/* tiap font mushaf punya kerning yang menumpuk kata pertama dan kedua di halaman; Safari bisa mengabaikan font-kerning, jadi kata pertama juga dipisah (.hp) */
+.mz .hp{display:inline-block;font-style:normal}
 .mz{font-kerning:none;font-feature-settings:"kern" 0;padding-top:5px}
