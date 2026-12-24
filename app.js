@@ -437,6 +437,37 @@ function ketukDz(b) {
   b.innerHTML = isiHit(it, h.n[k]); b.closest('article').classList.toggle('ok', cukup(it, h.n[k]));
   const [a, t] = selesaiDz(g, h); $('#dzn').textContent = `${a} dari ${t} selesai`; if (a === t && sb < t) tip(`Alhamdulillah, ${g.n} selesai.`);
 }
+/* ---------- al-qur'an dan terjemahan ---------- */
+const arab = n => String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]), TJ = 'jurnal-quran-terjemah';
+const akhirBaca = () => { const m = /^(\d+):(\d+)$/.exec(P().baca || ''); return m && sah(+m[1], +m[2]) ? [+m[1], +m[2]] : null; };
+const polos = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+function halQuran() {
+  cur = { id: '', def: {} }; const b = akhirBaca();
+  main.innerHTML = `<div class="sheet list"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>Al-Qur'an</h1>
+  ${b ? `<a class="qlj" href="#quran-${b[0]}-${b[1]}"><span>Lanjutkan membaca</span><b>${esc(SURAT[b[0] - 1][0])}, ayat ${b[1]}</b></a>` : ''}
+  <input id="cariq" type="search" placeholder="Cari surat, misalnya Yasin atau 36" aria-label="Cari surat">
+  <div class="qd">${SURAT.map((x, i) => `<a href="#quran-${i + 1}" data-c="${polos(x[0] + x[1])}"><i>${i + 1}</i><span><b>${esc(x[0])}</b><small>${esc(x[1])}, ${x[2]} ayat</small></span></a>`).join('')}</div><p id="nihilq" class="src" hidden>Surat tidak ditemukan. Coba ejaan lain atau nomor suratnya.</p></div>`;
+}
+async function halBaca(s, a, k) {
+  cur = { id: '', def: {} }; let r;
+  if (!main.querySelector('.sheet')) main.innerHTML = '<p class="wait">Membuka surat…</p>';
+  try { r = (await berkas('q' + PAKET.q[s - 1])).filter(x => x[0] === s); } catch { if (k === tok) main.innerHTML = '<p class="wait">Surat belum bisa dimuat. <button class="btn" id="ulang">Coba lagi</button></p>'; return; }
+  if (k !== tok) return;
+  const x = SURAT[s - 1], b = akhirBaca(), tj = localStorage.getItem(TJ) !== '0', l = (n, t) => SURAT[n - 1] ? `<a class="btn line" href="#quran-${n}">${t(esc(SURAT[n - 1][0]))}</a>` : '<span></span>';
+  main.innerHTML = `<div class="sheet list dz qb${tj ? '' : ' polos'}"><div class="deco pita">${G.pita()}</div><div class="deco mawar">${G.mawar()}</div><h1>${esc(x[0])}</h1><p class="asp">${esc(x[1])}, ${x[2]} ayat</p>
+  <div class="qal"><button class="btn line" id="tj" aria-pressed="${tj}">${tj ? 'Sembunyikan' : 'Tampilkan'} arti</button><label>Ke ayat <input type="number" inputmode="numeric" id="q-a" min="1" max="${x[2]}" value="${a || 1}"></label></div>
+  ${s === 1 || s === 9 ? '' : `<p class="ayah bis" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>`}
+  ${r.map(([, n, ar, t]) => `<article class="qa${b && b[0] === s && b[1] === n ? ' tanda' : ''}" id="qa-${n}"><p class="ayah" lang="ar">${esc(ar.trim())} <span class="no">۝${arab(n)}</span></p><p class="arti">${n}. ${esc(t)}</p><div><button class="txt" data-baca="${s}:${n}">${b && b[0] === s && b[1] === n ? 'Terakhir dibaca ✓' : 'Tandai terakhir dibaca'}</button><a class="txt" href="#qs-${s}-${n}">${docs.has(`e-${s}-${n}`) ? 'Buka jurnalku' : 'Jurnalkan'}</a></div></article>`).join('')}
+  <p class="src">Teks dan terjemahan: Kementerian Agama RI.</p><div class="asv">${l(s - 1, n => '‹ ' + n)}${l(s + 1, n => n + ' ›')}</div>
+  <div class="foot"><span></span><a class="back" href="#quran">Kembali ke daftar surat <span class="mini">${G.mawar()}</span></a></div></div>`;
+}
+const keAyat = n => $('#qa-' + n)?.scrollIntoView({ block: 'start' });
+function tandaiBaca(v) {
+  const lama = P().baca, [, n] = v.split(':'); ubah('profil', p => { p.baca = lama === v ? '' : v; });
+  $$('.qa', main).forEach(x => { const t = x.id === 'qa-' + n && lama !== v; x.classList.toggle('tanda', t); $('[data-baca]', x).textContent = t ? 'Terakhir dibaca ✓' : 'Tandai terakhir dibaca'; });
+  if (lama !== v) tip(`Ditandai: ${nama(v)}.`);
+}
+
 /* ---------- asmaul husna ---------- */
 const SUMBER = { q: () => '', s: e => `Nama ini disebut dalam hadits (HR. ${e.hr}).`, m: () => 'Nama ini ada dalam daftar asmaul husna yang populer. Dalil di atas menunjukkan maknanya, bukan menyebutnya langsung sebagai nama Allah.' };
 function halAsma() {
@@ -459,7 +490,7 @@ async function halNama(i, k) {
 }
 function gambar() {
   const k = ++tok, h = location.hash.slice(1), y = main.scrollTop, sama = rutK === h, dari = /^asma-(\d+)$/.exec(rutK); rutK = h; stkSel = -1;
-  let m, nav = 'tracker', janji;
+  let m, nav = 'tracker', janji, keA = 0;
   if ((m = /^h-(\d+)$/.exec(h)) && m[1] >= 1 && m[1] <= 30) {
     nav = 'ayat'; const n = +m[1]; let v = P().days?.[n]?.v;
     if (!v) { if (!ready) { main.innerHTML = '<p class="wait">Membuka jurnal…</p>'; return; } v = P().mode === 'urut' ? (P().ns || 1) + ':' + (P().na || 1) : acak(); setHari(n, v); }
@@ -468,11 +499,13 @@ function gambar() {
   else if (h === 'catatan') { nav = 'catatan'; halCatatan(); }
   else if (h === 'dzikir') { nav = 'dzikir'; halDzikir(); }
   else if ((m = /^dz-(\w+)$/.exec(h)) && (m = DZIKIR.find(g => g.id === m[1]))) { nav = 'dzikir'; halDz(m); }
+  else if (h === 'quran') { nav = 'quran'; halQuran(); }
+  else if ((m = /^quran-(\d+)(?:-(\d+))?$/.exec(h)) && sah(+m[1], +(m[2] || 1))) { nav = 'quran'; keA = +m[2] || 0; janji = halBaca(+m[1], keA, k); }
   else if (h === 'asma') { nav = 'asma'; halAsma(); }
   else if ((m = /^asma-(\d+)$/.exec(h)) && ASMA[m[1]]) { nav = 'asma'; janji = halNama(+m[1], k); }
   else halTracker();
   $$('#top a').forEach(x => x.dataset.n === nav ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
-  const pas = () => { if (k === tok) { main.scrollTop = sama ? y : 0; railBuat(); if (h === 'asma' && dari) $('#as-' + dari[1])?.scrollIntoView({ block: 'center' }); } }; janji ? janji.then(pas) : pas();
+  const pas = () => { if (k === tok) { main.scrollTop = sama ? y : 0; railBuat(); if (keA && !sama) keAyat(keA); if (h === 'asma' && dari) $('#as-' + dari[1])?.scrollIntoView({ block: 'center' }); } }; janji ? janji.then(pas) : pas();
 }
 let akhirAyat = '';
 function rute() {
@@ -490,6 +523,8 @@ main.addEventListener('click', e => {
   if (d.g) return pakai(geser(cur.v, +d.g));
   if (d.del) { const lama = clone(docs.get(d.del)); docs.delete(d.del); dirty.add(d.del); simpanNanti(); halCatatan(); return tip('Catatan dihapus.', 'Batalkan', () => { lama.up = Date.now(); docs.set(d.del, lama); dirty.add(d.del); simpanNanti(); if (location.hash === '#catatan') halCatatan(); }); }
   if (d.hit) return ketukDz(b);
+  if (d.baca) return ready ? tandaiBaca(d.baca) : tip('Tunggu sebentar, catatan masih dimuat.');
+  if (b.id === 'tj') { const at = $$('.qa', main).find(x => x.getBoundingClientRect().bottom > main.getBoundingClientRect().top), on = $('.qb').classList.toggle('polos'); try { localStorage.setItem(TJ, on ? '0' : '1'); } catch {} b.setAttribute('aria-pressed', !on); b.textContent = (on ? 'Tampilkan' : 'Sembunyikan') + ' arti'; if (main.scrollTop > 400) at?.scrollIntoView(); return; }
   if (d.dz) { const h = hitung(); h.n = Object.fromEntries(Object.entries(h.n).filter(([k]) => !k.startsWith(d.dz + '-'))); catatHit(h); return gambar(); }
   if (b.id === 'cadang') cadangkan();
   if (b.id === 'putar') putar(b);
@@ -506,10 +541,11 @@ main.addEventListener('change', e => {
   if ('src' in d) { ubah('profil', p => { p.src = t.value; }); gambar(); }
   if ('ns' in d) { ubah('profil', p => { p.ns = +t.value; p.na = 1; }); gambar(); }
   if ('na' in d) { const n = Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)); t.value = n; ubah('profil', p => { p.na = n; p.ns ||= 1; }); }
+  if (t.id === 'q-a') { t.value = Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)); keAyat(t.value); }
   if (t.id === 'p-s') pakai(t.value + ':1');
   if (t.id === 'p-a') pakai($('#p-s').value + ':' + Math.min(+t.max, Math.max(1, Math.round(+t.value) || 1)));
 });
-main.addEventListener('input', e => { if (e.target.id !== 'cari') return; const q = e.target.value.toLowerCase().trim(); let n = 0; for (const r of $$('.row', main)) { r.hidden = !r.textContent.toLowerCase().includes(q); n += !r.hidden; } $('#nihil').hidden = !!n; });
+main.addEventListener('input', e => { if (e.target.id === 'cariq') { const q = polos(e.target.value), no = /^\d+$/.test(q); let n = 0; $$('.qd a', main).forEach((x, i) => { x.hidden = !(no ? String(i + 1).startsWith(q) : x.dataset.c.includes(q)); n += !x.hidden; }); $('#nihilq').hidden = !!n; return; } if (e.target.id !== 'cari') return; const q = e.target.value.toLowerCase().trim(); let n = 0; for (const r of $$('.row', main)) { r.hidden = !r.textContent.toLowerCase().includes(q); n += !r.hidden; } $('#nihil').hidden = !!n; });
 let tipT = 0;
 function tutupTip() { clearTimeout(tipT); $('#tip').hidden = true; }
 function tip(t, aksi, fn) { const el = $('#tip'); el.textContent = t; if (aksi) { const b = document.createElement('button'); b.className = 'txt'; b.textContent = aksi; b.onclick = () => { tutupTip(); fn(); }; el.append(b); } el.hidden = false; clearTimeout(tipT); tipT = setTimeout(tutupTip, aksi ? 7000 : 3200); }

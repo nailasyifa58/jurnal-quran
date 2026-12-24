@@ -194,6 +194,19 @@ body.draw .stk{pointer-events:none}
 .asc{margin:22px 0 0}.asc p{margin:0 0 8px}.asc p:last-child{margin:0}
 .asn{text-align:center;display:grid;gap:2px;margin:0 0 20px}.asn p{font-size:58px;line-height:1.7;margin:0}.asn b{font-weight:600;font-size:19px}.asn small{color:var(--soft);font-size:14px}
 .asn~.dzi h2{margin-bottom:8px}.asa{background:var(--sand2)}.asv{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+/* al-qur'an */
+.qlj{display:grid;gap:2px;padding:14px 18px;border-radius:16px;background:var(--wine);color:#fff;text-decoration:none;margin-bottom:14px}.qlj span{font-size:14px}.qlj b{font-weight:600;font-size:18px}
+#cariq{width:100%;min-height:46px;border:1px solid #d98b9c;border-radius:13px;padding:0 14px;font-size:16px;background:var(--paper);color:var(--ink);margin-bottom:14px}
+.qd{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.qd a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--sand);color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1px #eeb6c1}.qd a[hidden]{display:none}
+.qd i{font-style:normal;font-weight:600;font-size:14px;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--paper);color:var(--wine)}
+.qd span{display:grid;min-width:0}.qd b{font-weight:600}.qd small{font-size:13px;color:var(--soft)}
+.qal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.qal label{display:flex;align-items:center;gap:8px}
+.qal input{width:76px;min-height:42px;border:1px solid #d98b9c;border-radius:12px;text-align:center;font-size:16px;background:var(--paper);color:var(--ink)}
+.qa{padding:18px 6px 12px;border-bottom:1px dashed var(--rose);scroll-margin-top:8px}.qa .ayah{text-align:right;margin-bottom:8px}.qa .no{white-space:nowrap;color:var(--wine)}
+.qa .arti{margin:0 0 6px}.qa>div{display:flex;justify-content:space-between;align-items:center;gap:12px}.qa>div .txt{min-height:44px;margin:0;padding:0 2px;display:inline-flex;align-items:center}.qa.tanda{background:var(--sand);border-radius:16px;padding-inline:14px}
+.qb.polos .arti{display:none}.bis{margin-bottom:4px}
+@media(max-width:920px){#top a i{display:none}}
 /* HP: lembar punya jarak di kiri-kanan, tulisan lebih kecil, bilah alat mengambang */
 @media(max-width:640px){
  body{font-size:15px;padding-top:var(--atas,72px)}
@@ -239,3 +252,10 @@ body.draw .stk{pointer-events:none}
  .asn p{font-size:46px}.asn b{font-size:16.5px}.asn small,.asp{font-size:13px}.asv .btn{font-size:13px;padding:0 12px}
 }
 @media(max-width:385px){.list h1{font-size:36px}}
+@media(max-width:640px){
+ #top a{font-size:12.5px;padding:8px 7px}
+ .qd{grid-template-columns:1fr}.qd a{padding:8px 12px}.qd b{font-size:14.5px}.qd small{font-size:12.5px}
+ .qlj b{font-size:16px}.qlj span,.qal label{font-size:13px}#cariq,.qal input{font-size:14px;min-height:42px}.qal .btn{font-size:13px;padding:0 12px}
+ .qa{padding:14px 0 8px}.qa .arti{font-size:14px}.qa .txt{font-size:13px}
+}
+@media(max-width:385px){#top a{font-size:12px;padding:8px 5px}}
