@@ -1,11 +1,11 @@
-// Penyimpanan versi mandiri: catatan disimpan dulu di perangkat (IndexedDB), lalu disinkronkan ke Supabase.
+// Penyimpanan versi mandiri: catatan disimpan di perangkat (IndexedDB). Tanpa akun berhenti di situ; dengan akun disinkronkan ke Supabase.
 {
 const $ = s => document.querySelector(s);
 const jalankan = () => { const s = document.createElement('script'); s.src = 'app.js'; document.body.append(s); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (!AWAN.url || !AWAN.key) jalankan(); // belum diatur: tersimpan di browser ini saja
 else {
-  const KU = 'jurnal-quran-akun';
+  const KU = 'jurnal-quran-akun', SAPA = 'jurnal-quran-sapa', LOKAL = { id: 'lokal' };
   const sb = supabase.createClient(AWAN.url, AWAN.key);
   let akun = null; try { akun = JSON.parse(localStorage.getItem(KU)); } catch {}
   let mulai = false, dengar = null, kursor = '', sinkronJalan = null, lagi = false, masalah = '', idb;
@@ -18,7 +18,7 @@ else {
   const kotor = () => [...isi.values()].filter(r => r.kotor);
   const kabari = () => { dengar?.({ metadata: { fromCache: false, hasPendingWrites: false }, docs: [...isi.values()].filter(r => r.data).map(r => ({ id: r.id, exists: true, data: () => r.data })) }); };
   const lapor = () => { dispatchEvent(new Event('status-awan')); const e = $('#a-status'); if (e) e.textContent = teks(); };
-  const teks = () => masalah === 'masuk' ? 'Tersimpan di perangkat. Masuk lagi untuk sinkron' : !kotor().length && !masalah ? 'Tersimpan' : !navigator.onLine ? 'Offline, tersimpan di perangkat' : masalah ? 'Tersimpan di perangkat, sinkron dicoba lagi' : 'Menyinkronkan…';
+  const teks = () => akun === LOKAL ? 'Tersimpan di perangkat ini' : masalah === 'masuk' ? 'Tersimpan di perangkat. Masuk lagi untuk sinkron' : !kotor().length && !masalah ? 'Tersimpan' : !navigator.onLine ? 'Offline, tersimpan di perangkat' : masalah ? 'Tersimpan di perangkat, sinkron dicoba lagi' : 'Menyinkronkan…';
 
   async function simpan(id, data) {
     const up = Math.max(data?.up || Date.now(), (isi.get(id)?.up || 0) + 1);
@@ -27,7 +27,7 @@ else {
   }
   function sinkron() { if (sinkronJalan) { lagi = true; return sinkronJalan; } return sinkronJalan = (async () => { do { lagi = false; await sekali(); } while (lagi && !masalah); })().finally(() => { sinkronJalan = null; lapor(); }); }
   async function sekali() {
-    if (!navigator.onLine) return;
+    if (akun === LOKAL || !navigator.onLine) return; // tanpa akun tidak ada yang dikirim ke mana pun
     try {
       const { data: { session } } = await sb.auth.getSession();
       if (!session || session.user.id !== akun.id) { masalah = 'masuk'; return; }
@@ -55,7 +55,7 @@ else {
     doc: id => ({ set: d => simpan(id, d), delete: () => simpan(id, null) }) }) } : null };
 
   async function masukApp(u) {
-    akun = { id: u.id, email: u.email }; localStorage.setItem(KU, JSON.stringify(akun)); $('#masuk')?.remove(); masalah = '';
+    if (u === LOKAL) akun = LOKAL; else { akun = { id: u.id, email: u.email }; localStorage.setItem(KU, JSON.stringify(akun)); } $('#masuk')?.remove(); masalah = '';
     if (mulai) return sinkron(); mulai = true;
     idb = await buka(akun.id); for (const r of await semua()) isi.set(r.id, r);
     navigator.storage?.persist?.().catch(() => {});
@@ -65,7 +65,15 @@ else {
     addEventListener('online', sinkron); addEventListener('offline', lapor);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) sinkron(); });
   }
+  // Penjelasan untuk pemakai tanpa akun: tampil sekali di awal, lalu lewat tombol Akun.
+  const terpasang = () => navigator.standalone || matchMedia('(display-mode:standalone)').matches;
+  function info() {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), d = document.createElement('dialog'); d.className = 'kotak';
+    d.innerHTML = `<h2>Jurnal ini milikmu sendiri</h2><p>Tidak perlu akun. Semua isianmu hanya tersimpan di perangkat ini, dan orang lain yang memakai link yang sama tidak bisa melihatnya.</p>${terpasang() ? '' : `<p><b>Pasang dulu sebelum mulai menulis.</b> ${ios ? 'Di Safari, ketuk tombol Bagikan, pilih Tambahkan ke Layar Utama, lalu buka dari ikonnya.' : 'Buka menu browser (⋮), pilih Tambahkan ke layar utama atau Instal aplikasi, lalu buka dari ikonnya.'}</p>`}<p>Kalau aplikasinya dihapus atau ganti HP, catatannya ikut hilang. Sesekali buka Catatan, lalu ketuk Cadangkan catatan.</p><button class="btn wine" id="a-tutup">${terpasang() ? 'Mengerti' : 'Lanjutkan'}</button><button class="txt" id="a-masuk">Aku punya akun, mau masuk</button>`;
+    document.body.append(d); d.onclose = () => { d.remove(); try { localStorage.setItem(SAPA, '1'); } catch {} }; $('#a-tutup').onclick = () => d.close(); $('#a-masuk').onclick = () => { d.close(); form(); }; d.showModal();
+  }
   function panel() {
+    if (akun === LOKAL) return info();
     const d = document.createElement('dialog'); d.className = 'kotak'; d.innerHTML = '<h2>Akun</h2><p id="a-email"></p><p id="a-status"></p><p id="a-pesan" role="alert"></p><button class="btn wine" id="a-sinkron">Sinkronkan sekarang</button><button class="btn line" id="a-keluar">Keluar</button><button class="txt" id="a-tutup">Tutup</button>';
     document.body.append(d); $('#a-email').textContent = akun.email; $('#a-status').textContent = teks(); d.onclose = () => d.remove(); $('#a-tutup').onclick = () => d.close();
     $('#a-sinkron').onclick = async () => { await sinkron(); if (masalah === 'masuk') { d.close(); form(); } };
@@ -81,12 +89,12 @@ else {
   const arti = e => ARTI[e.code] || (navigator.onLine ? 'Belum berhasil: ' + e.message : 'Tidak ada internet.');
   function form(ganti) {
     $('#masuk')?.remove(); const f = document.createElement('form'); f.id = 'masuk';
-    f.innerHTML = `<div class="kotak"><img src="ikon-192.png?v=2" alt="" width="84" height="84"><h1>Jurnal Tadabbur Qur'an</h1>${ganti ? '<p>Buat kata sandi baru.</p>' : '<p>Masuk supaya catatanmu sama di iPad dan HP.</p><label>Email<input id="m-email" type="email" autocomplete="username" required></label>'}<label>Kata sandi<input id="m-sandi" type="password" minlength="8" autocomplete="${ganti ? 'new-password' : 'current-password'}" required></label><p id="m-pesan" role="alert"></p><button class="btn wine">${ganti ? 'Simpan kata sandi' : 'Masuk'}</button>${ganti ? '' : '<button type="button" class="btn line" id="m-daftar">Buat akun</button><button type="button" class="txt" id="m-lupa">Lupa kata sandi</button>'}</div>`;
+    f.innerHTML = `<div class="kotak"><img src="ikon-192.png?v=2" alt="" width="84" height="84"><h1>Jurnal Tadabbur Qur'an</h1>${ganti ? '<p>Buat kata sandi baru.</p>' : '<p>Masuk supaya catatanmu sama di iPad dan HP.</p><label>Email<input id="m-email" type="email" autocomplete="username" required></label>'}<label>Kata sandi<input id="m-sandi" type="password" minlength="8" autocomplete="${ganti ? 'new-password' : 'current-password'}" required></label><p id="m-pesan" role="alert"></p><button class="btn wine">${ganti ? 'Simpan kata sandi' : 'Masuk'}</button>${ganti ? '' : '<button type="button" class="txt" id="m-lupa">Lupa kata sandi</button>'}${!ganti && akun === LOKAL ? '<button type="button" class="btn line" id="m-tanpa">Pakai tanpa akun</button><p>Catatan yang sudah kamu tulis tanpa akun tetap tersimpan terpisah di perangkat ini.</p>' : ''}</div>`;
     document.body.append(f); const kata = t => { $('#m-pesan').textContent = t; }, alamat = location.origin + location.pathname;
     const jalan = async fn => { f.querySelectorAll('button').forEach(b => b.disabled = true); kata('Sebentar…'); try { const { data, error } = await fn(); if (error) throw error; return data; } catch (e) { kata(arti(e)); } finally { f.querySelectorAll('button').forEach(b => b.disabled = false); } };
     f.onsubmit = async e => { e.preventDefault(); const password = $('#m-sandi').value; const d = await jalan(() => ganti ? sb.auth.updateUser({ password }) : sb.auth.signInWithPassword({ email: $('#m-email').value.trim(), password })); if (d?.user) terima(d.user); };
     if (ganti) return;
-    $('#m-daftar').onclick = async () => { if (!f.reportValidity()) return; const d = await jalan(() => sb.auth.signUp({ email: $('#m-email').value.trim(), password: $('#m-sandi').value, options: { emailRedirectTo: alamat } })); if (d?.session) terima(d.user); else if (d) kata('Cek emailmu, ketuk tautan konfirmasi, lalu kembali ke sini dan ketuk Masuk.'); };
+    if ($('#m-tanpa')) $('#m-tanpa').onclick = () => f.remove();
     $('#m-lupa').onclick = async () => { if (!$('#m-email').reportValidity()) return; if (await jalan(() => sb.auth.resetPasswordForEmail($('#m-email').value.trim(), { redirectTo: alamat }))) kata('Kalau email ini terdaftar, tautan untuk mengganti kata sandi sudah dikirim.'); };
   }
   function terima(u) { if (mulai && u.id !== akun.id) { localStorage.setItem(KU, JSON.stringify({ id: u.id, email: u.email })); location.reload(); return; } masukApp(u); }
@@ -95,8 +103,9 @@ else {
     if (akun && !tokenDiUrl) return masukApp(akun); // langsung buka, juga saat offline
     const { data } = await sb.auth.getSession().catch(() => ({ data: {} }));
     if (tokenDiUrl) history.replaceState(null, '', location.pathname);
-    if (data.session && reset) return form(true);
-    data.session ? masukApp(data.session.user) : form();
+    if (data?.session && reset) return form(true);
+    if (data?.session) return masukApp(data.session.user);
+    await masukApp(LOKAL); let sapa; try { sapa = localStorage.getItem(SAPA); } catch {} if (!sapa) info();
   })();
 }
 }
