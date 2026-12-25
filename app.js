@@ -447,7 +447,7 @@ function halQuran() {
   ${b ? `<a class="qlj" href="#quran-${b[0]}-${b[1]}"><span>Lanjutkan membaca</span><b>${esc(SURAT[b[0] - 1][0])}, ayat ${b[1]}</b></a>` : ''}
   <a class="qlj bku" href="#buku"><span>Mode buku</span><b>Buka mushaf${+localStorage.getItem(HB) ? ', halaman ' + +localStorage.getItem(HB) : ''}</b></a>
   <input id="cariq" type="search" placeholder="Cari surat, misalnya Yasin atau 36" aria-label="Cari surat">
-  <div class="qd">${SURAT.map((x, i) => `<a href="#quran-${i + 1}" data-c="${polos(x[0] + x[1])}"><i>${i + 1}</i><span><b>${esc(x[0])}</b><small>${esc(x[1])}, ${x[2]} ayat</small></span></a>`).join('')}</div><p id="nihilq" class="src" hidden>Surat tidak ditemukan. Coba ejaan lain atau nomor suratnya.</p><p class="src">Mode buku: mushaf Madinah dari King Fahd Complex, hurufnya dimuat dari Quran.com. Versi 13.</p></div>`;
+  <div class="qd">${SURAT.map((x, i) => `<a href="#quran-${i + 1}" data-c="${polos(x[0] + x[1])}"><i>${i + 1}</i><span><b>${esc(x[0])}</b><small>${esc(x[1])}, ${x[2]} ayat</small></span></a>`).join('')}</div><p id="nihilq" class="src" hidden>Surat tidak ditemukan. Coba ejaan lain atau nomor suratnya.</p><p class="src">Mode buku: mushaf Madinah dari King Fahd Complex, hurufnya dimuat dari Quran.com. Versi 14.</p></div>`;
 }
 async function halBaca(s, a, k) {
   cur = { id: '', def: {} }; let r;
