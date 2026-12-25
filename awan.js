@@ -68,8 +68,8 @@ else {
   // Penjelasan untuk pemakai tanpa akun: tampil sekali di awal, lalu lewat tombol Akun.
   const terpasang = () => navigator.standalone || matchMedia('(display-mode:standalone)').matches;
   function info() {
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), d = document.createElement('dialog'); d.className = 'kotak';
-    d.innerHTML = `<h2>Jurnal Tadabbur Qur'an</h2><p>Catatan tersimpan di perangkat ini dan tidak dapat dilihat pengguna lain.</p>${terpasang() ? '' : `<p><b>Pasang aplikasi sebelum mulai menulis</b><br>${ios ? 'Safari: Bagikan › Tambahkan ke Layar Utama' : 'Menu browser (⋮) › Tambahkan ke layar utama'}</p>`}<p>Menghapus aplikasi akan menghapus catatan. Cadangkan secara berkala melalui menu Catatan.</p><button class="btn wine" id="a-tutup">${terpasang() ? 'Mulai' : 'Lanjutkan'}</button><button class="txt" id="a-masuk">Masuk dengan akun</button>`;
+    const d = document.createElement('dialog'); d.className = 'kotak';
+    d.innerHTML = `<h2>Jurnal Tadabbur Qur'an</h2><p>Catatan tersimpan di perangkat ini dan tidak dapat dilihat pengguna lain.</p>${terpasang() ? '' : `<p><b>Pasang aplikasi sebelum mulai menulis</b><br>iPhone/iPad (Safari): Bagikan › Tambahkan ke Layar Utama<br>Android (Chrome): Menu ⋮ › Tambahkan ke layar utama</p>`}<p>Menghapus aplikasi akan menghapus catatan. Cadangkan secara berkala melalui menu Catatan.</p><button class="btn wine" id="a-tutup">${terpasang() ? 'Mulai' : 'Lanjutkan'}</button><button class="txt" id="a-masuk">Masuk dengan akun</button>`;
     document.body.append(d); d.onclose = () => { d.remove(); try { localStorage.setItem(SAPA, '1'); } catch {} }; $('#a-tutup').onclick = () => d.close(); $('#a-masuk').onclick = () => { d.close(); form(); }; d.showModal();
   }
   function panel() {

@@ -447,7 +447,7 @@ function halQuran() {
   ${b ? `<a class="qlj" href="#quran-${b[0]}-${b[1]}"><span>Lanjutkan membaca</span><b>${esc(SURAT[b[0] - 1][0])}, ayat ${b[1]}</b></a>` : ''}
   <a class="qlj bku" href="#buku"><span>Mode buku</span><b>Buka mushaf${+localStorage.getItem(HB) ? ', halaman ' + +localStorage.getItem(HB) : ''}</b></a>
   <input id="cariq" type="search" placeholder="Cari surat, misalnya Yasin atau 36" aria-label="Cari surat">
-  <div class="qd">${SURAT.map((x, i) => `<a href="#quran-${i + 1}" data-c="${polos(x[0] + x[1])}"><i>${i + 1}</i><span><b>${esc(x[0])}</b><small>${esc(x[1])}, ${x[2]} ayat</small></span></a>`).join('')}</div><p id="nihilq" class="src" hidden>Surat tidak ditemukan. Coba ejaan lain atau nomor suratnya.</p><p class="src">Mode buku: mushaf Madinah dari King Fahd Complex, hurufnya dimuat dari Quran.com. Versi 14.</p></div>`;
+  <div class="qd">${SURAT.map((x, i) => `<a href="#quran-${i + 1}" data-c="${polos(x[0] + x[1])}"><i>${i + 1}</i><span><b>${esc(x[0])}</b><small>${esc(x[1])}, ${x[2]} ayat</small></span></a>`).join('')}</div><p id="nihilq" class="src" hidden>Surat tidak ditemukan. Coba ejaan lain atau nomor suratnya.</p><p class="src">Mode buku: mushaf Madinah dari King Fahd Complex, hurufnya dimuat dari Quran.com. Versi 15.</p></div>`;
 }
 async function halBaca(s, a, k) {
   cur = { id: '', def: {} }; let r;
@@ -574,6 +574,21 @@ function suaraBuku(ikut) {
 }
 addEventListener('resize', () => { if ($('.mus', main) && bk && lebarDua() !== bk.dua) gbrBuku(); });
 addEventListener('keydown', e => { if (!$('.mus', main) || e.target.matches('input,select')) return; if (e.key === 'ArrowLeft') balikHal(1); else if (e.key === 'ArrowRight') balikHal(-1); else if (e.key === 'Escape') tutupAyat(); else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.ay) { e.preventDefault(); bukaAyat(e.target.dataset.ay); } });
+
+/* ---------- tema warna: tersimpan di tiap perangkat ---------- */
+const TM = 'jurnal-quran-tema', TEMA = [['pink', 'Pink', '#fbdbe1', '#f8d3da', '#a8475e'], ['mustard', 'Mustard', '#6b4a08', '#94690f', '#d9a62e'], ['cokelat', 'Cokelat', '#43281a', '#6d4632', '#b98463'], ['ungu', 'Ungu', '#3a2152', '#5d3d7e', '#a883cc']];
+const temaKini = () => document.documentElement.dataset.tema || 'pink';
+function pakaiTema(t) {
+  const x = TEMA.find(x => x[0] === t) || TEMA[0], h = document.documentElement; if (x[0] === 'pink') delete h.dataset.tema; else h.dataset.tema = x[0];
+  $('meta[name=theme-color]').content = x[2]; try { localStorage.setItem(TM, x[0]); } catch {}
+}
+function pilihTema() {
+  const d = document.createElement('dialog'); d.className = 'kotak';
+  d.innerHTML = `<h2>Tema warna</h2><div class="tm">${TEMA.map(([k, n, a, b, c]) => `<button data-pilih="${k}" aria-pressed="${k === temaKini()}"><i style="--a:${a};--b:${b};--c:${c}"></i>${n}</button>`).join('')}</div><button class="btn wine" data-selesai>Selesai</button>`;
+  d.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('selesai' in b.dataset) return d.close(); pakaiTema(b.dataset.pilih); $$('.tm button', d).forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+}
+{ const b = document.createElement('button'); b.id = 'tema'; b.innerHTML = '<i></i><span>Tema</span>'; b.setAttribute('aria-label', 'Tema warna'); b.onclick = pilihTema; $('#state').after(b); }
 
 /* ---------- asmaul husna ---------- */
 const SUMBER = { q: () => '', s: e => `Nama ini disebut dalam hadits (HR. ${e.hr}).`, m: () => 'Nama ini ada dalam daftar asmaul husna yang populer. Dalil di atas menunjukkan maknanya, bukan menyebutnya langsung sebagai nama Allah.' };
